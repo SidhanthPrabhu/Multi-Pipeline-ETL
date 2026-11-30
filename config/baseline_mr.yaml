@@ -1,0 +1,55 @@
+# Single source of truth for connections and batch settings.
+# ${VAR} values are expanded from the environment / .env.
+project_root: ..           # resolve data/work paths from the project, not config/
+postgres:
+  host: ${PG_HOST}
+  port: ${PG_PORT}
+  dbname: ${PG_DATABASE}
+  user: ${PG_USER}
+  password: ${PG_PASSWORD}
+
+batch:
+  size: 100000            # records per batch (override with --batch-size)
+
+input:
+  files:                  # raw, decompressed NASA logs, read in this order
+    - data/raw/NASA_access_log_Jul95
+    - data/raw/NASA_access_log_Aug95
+
+work_dir: ./work          # temp raw chunk files / Hive outputs
+
+hive:                     # Hive in local mode + embedded Derby (see setup_wsl.sh)
+  cmd: ["${HIVE_HOME}/bin/beeline", "-u", "jdbc:hive2://", "-n", "etl", "--silent=true"]
+  hql_file: nasa_etl/pipelines/queries.hql
+  timeout_seconds: 1800
+
+mongo:
+  uri: ${MONGO_URI}
+  database: etl_phase1_demo
+  insert_chunk: 20000     # docs per insert_many
+  keep_raw: false         # keep raw_logs after run
+
+pig:                      # Pig in local mode (no HDFS/YARN), run under scripts/env.sh settings
+  home: ${PIG_HOME}
+  script: nasa_etl/pipelines/pig/batch.pig
+  jar: work/build/nasa-etl-hadoop.jar   # built by scripts/manage.py configure (loader only reads lines)
+  heap_mb: 768            # same JVM heap for Hive, Pig and MapReduce (fairness rule)
+  timeout_seconds: 1800
+
+mapreduce:                # BASELINE for experiment E4: the Phase 2 jar and Hadoop's own defaults
+  hadoop: ${HADOOP_HOME}/bin/hadoop
+  jar: work/baseline-jar/nasa-etl-hadoop-baseline.jar
+  heap_mb: 768
+  timeout_seconds: 1800
+  combiner: false         # the baseline jar has no combiner; flag kept explicit
+  poll_ms: 5000           # Hadoop default completion polling
+  map_tasks: 1            # single split, one mapper
+  sort_mb: 0              # Hadoop default sort buffer
+
+hadoop_conf_dir: ./work/hadoop-conf   # project-owned conf (no hadoop-env.sh); see scripts/env.sh
+
+report:
+  max_rows: 20            # rows shown per table when printing
+
+# Third-party pipelines: name -> "module:Class" (must subclass BasePipeline)
+plugins: {}
