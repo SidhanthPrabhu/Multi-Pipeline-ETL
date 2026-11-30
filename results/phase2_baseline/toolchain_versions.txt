@@ -1,0 +1,6 @@
+Apache Pig version 0.18.0 (r1926484) 
+Hadoop 3.3.6
+Pig tarball: pig-0.18.0.tar.gz sha256 6845adb936a3c3bcc71451765953cae4103e410ba2f6c5a47cc9becade0a434a
+  md5 c4599809023f455a8a88abb76d954750 (matches Apache .md5); PGP signature Good, primary key D961 BBE2 8EF3 56AF 8ABD BB89 3A88 5284 EE04 E820
+Hive tarball: apache-hive-3.1.3-bin.tar.gz sha256 0c9b6a6359a7341b6029cc9347435ee7b379f93846f779d710b13f795b54bb16 (mirror, digest pinned in manage.py)
+Java: OpenJDK 1.8.0_512 (Temurin 8u512); PostgreSQL 18.6; MongoDB 9.0.8; Python 3.14.4; Ubuntu 26.04.1

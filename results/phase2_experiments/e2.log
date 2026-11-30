@@ -1,0 +1,48 @@
+Running size_1000000_repeat_1/mongo; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_1_mongo.log
+Running size_1000000_repeat_1/hive; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_1_hive.log
+Running size_1000000_repeat_1/pig; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_1_pig.log
+Running size_1000000_repeat_1/mapreduce; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_1_mapreduce.log
+PASS runs 81/82: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 81/83: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 81/84: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 1,000,000 records, 7 malformed
+  reference batch 2: 1,000,000 records, 14 malformed
+  reference batch 3: 1,000,000 records, 19 malformed
+  reference batch 4: 461,613 records, 8 malformed
+PASS run 81: every persisted row and batch statistic matches independent reference
+PASS run 82: every persisted row and batch statistic matches independent reference
+PASS run 83: every persisted row and batch statistic matches independent reference
+PASS run 84: every persisted row and batch statistic matches independent reference
+Saved verified trial to ~/nasa-etl/work/benchmarks/20261128T114515164051Z/timings.json
+Running size_1000000_repeat_2/hive; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_2_hive.log
+Running size_1000000_repeat_2/pig; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_2_pig.log
+Running size_1000000_repeat_2/mapreduce; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_2_mapreduce.log
+Running size_1000000_repeat_2/mongo; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_2_mongo.log
+PASS runs 85/86: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 85/87: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 85/88: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 1,000,000 records, 7 malformed
+  reference batch 2: 1,000,000 records, 14 malformed
+  reference batch 3: 1,000,000 records, 19 malformed
+  reference batch 4: 461,613 records, 8 malformed
+PASS run 85: every persisted row and batch statistic matches independent reference
+PASS run 86: every persisted row and batch statistic matches independent reference
+PASS run 87: every persisted row and batch statistic matches independent reference
+PASS run 88: every persisted row and batch statistic matches independent reference
+Saved verified trial to ~/nasa-etl/work/benchmarks/20261128T114515164051Z/timings.json
+Running size_1000000_repeat_3/pig; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_3_pig.log
+Running size_1000000_repeat_3/mapreduce; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_3_mapreduce.log
+Running size_1000000_repeat_3/mongo; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_3_mongo.log
+Running size_1000000_repeat_3/hive; log: ~/nasa-etl/work/benchmarks/20261128T114515164051Z/size_1000000_repeat_3_hive.log
+PASS runs 89/90: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 89/91: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 89/92: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 1,000,000 records, 7 malformed
+  reference batch 2: 1,000,000 records, 14 malformed
+  reference batch 3: 1,000,000 records, 19 malformed
+  reference batch 4: 461,613 records, 8 malformed
+PASS run 89: every persisted row and batch statistic matches independent reference
+PASS run 90: every persisted row and batch statistic matches independent reference
+PASS run 91: every persisted row and batch statistic matches independent reference
+PASS run 92: every persisted row and batch statistic matches independent reference
+Saved verified trial to ~/nasa-etl/work/benchmarks/20261128T114515164051Z/timings.json

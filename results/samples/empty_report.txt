@@ -1,0 +1,10 @@
+==============================================================================
+RUN 21  pipeline=mapreduce  query_name=Q1,Q2,Q3  status=completed
+runtime=0.000s final_step=NULLs  batch_size(config)=2  avg_batch_size=0.00  batches=0  records=0  malformed_count=0
+==============================================================================
+
+Execution metadata (run_runtime_s includes final_s, the dataset-wide step)
++----------+------------+--------+----------+------------+-----------+-----------+---------------+---------+----------------+
+| pipeline | query_name | run_id | batch_id | batch_size | malformed | process_s | run_runtime_s | final_s | avg_batch_size |
++----------+------------+--------+----------+------------+-----------+-----------+---------------+---------+----------------+
++----------+------------+--------+----------+------------+-----------+-----------+---------------+---------+----------------+

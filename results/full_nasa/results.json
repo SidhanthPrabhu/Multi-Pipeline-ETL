@@ -1,0 +1,24 @@
+{
+  "nasa": {
+    "records": 3461613,
+    "malformed": 48,
+    "batches": 4,
+    "result_rows": {
+      "q1": 300,
+      "q2": 80,
+      "q3": 1372
+    },
+    "runs": [
+      {
+        "run_id": 19,
+        "pipeline": "mongo",
+        "runtime_seconds": 286.532
+      },
+      {
+        "run_id": 20,
+        "pipeline": "hive",
+        "runtime_seconds": 781.67
+      }
+    ]
+  }
+}

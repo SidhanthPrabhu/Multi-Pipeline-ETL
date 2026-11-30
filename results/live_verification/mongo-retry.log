@@ -1,0 +1,36 @@
+MongoDB 8.0.38
+Cleaned interrupted MongoDB staging for 0febf1f8f82f440d85d858f16e30bf4d
+PASS live cleanup after SIGKILL; keep_raw = False
+Cleaned interrupted MongoDB staging for c47884ff4f3b4c8dab3e14bc70d470c5
+PASS live cleanup after SIGKILL; keep_raw = True
+{
+  "records": 100000,
+  "malformed": 0,
+  "rows": {
+    "q1": 9,
+    "q2": 20,
+    "q3": 41
+  },
+  "seconds": {
+    "separate": [
+      0.646483963000037,
+      0.6597640150000643,
+      0.5592656050000642,
+      0.6773065359998327,
+      0.5809488660001989,
+      0.5851273890000357
+    ],
+    "facet": [
+      0.7446376919999693,
+      0.7194592360001479,
+      0.6981692580000072,
+      0.6367764949998218,
+      0.6470937779999986,
+      0.6577232989998265
+    ]
+  },
+  "median_seconds": {
+    "separate": 0.6158056760000363,
+    "facet": 0.6779462784999168
+  }
+}

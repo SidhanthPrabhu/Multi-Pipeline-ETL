@@ -1,0 +1,95 @@
+test_all_four_pipelines_resolve_to_pipeline_classes (tests.test_core.CoreTests.test_all_four_pipelines_resolve_to_pipeline_classes) ... ok
+test_app_cancelled_pipeline_returns_to_menu (tests.test_core.CoreTests.test_app_cancelled_pipeline_returns_to_menu) ... ok
+test_app_menu_survives_errors_and_quits (tests.test_core.CoreTests.test_app_menu_survives_errors_and_quits) ... ok
+test_batch_progress_silent_when_redirected_and_live_on_terminal (tests.test_core.CoreTests.test_batch_progress_silent_when_redirected_and_live_on_terminal) ... ok
+test_batch_size_prompt_rejects_values_postgres_cannot_store (tests.test_core.CoreTests.test_batch_size_prompt_rejects_values_postgres_cannot_store) ... ok
+test_batches_preserve_raw_content_and_span_files (tests.test_core.CoreTests.test_batches_preserve_raw_content_and_span_files) ... ok
+test_cleanup_on_query_failure_and_record_loss (tests.test_core.CoreTests.test_cleanup_on_query_failure_and_record_loss) ... ok
+test_cli_rejects_invalid_limits_before_connections (tests.test_core.CoreTests.test_cli_rejects_invalid_limits_before_connections) ... ok
+test_compare_validates_run_ids (tests.test_core.CoreTests.test_compare_validates_run_ids) ... ok
+test_config_skips_engine_sections_that_were_not_requested (tests.test_core.CoreTests.test_config_skips_engine_sections_that_were_not_requested) ... ok
+test_empty_tables_render (tests.test_core.CoreTests.test_empty_tables_render) ... ok
+test_engine_commands_never_read_the_terminal (tests.test_core.CoreTests.test_engine_commands_never_read_the_terminal) ... ok
+test_explain_gives_actionable_messages (tests.test_core.CoreTests.test_explain_gives_actionable_messages) ... ok
+test_hadoop_env_pins_java_conf_and_heap (tests.test_core.CoreTests.test_hadoop_env_pins_java_conf_and_heap) ... ok
+test_menu_quit_and_descriptions (tests.test_core.CoreTests.test_menu_quit_and_descriptions) ... ok
+test_menu_selects_each_pipeline_and_reprompts (tests.test_core.CoreTests.test_menu_selects_each_pipeline_and_reprompts) ... ok
+test_no_pipeline_without_terminal_exits_2 (tests.test_core.CoreTests.test_no_pipeline_without_terminal_exits_2) ... ok
+test_psql_menu_keeps_password_off_the_command_line (tests.test_core.CoreTests.test_psql_menu_keeps_password_off_the_command_line) ... ok
+test_raw_chunk_round_trips_exact_bytes (tests.test_core.CoreTests.test_raw_chunk_round_trips_exact_bytes) ... ok
+test_reference_edge_cases_and_top_twenty (tests.test_core.CoreTests.test_reference_edge_cases_and_top_twenty) ... ok
+test_reference_has_known_sample_answers (tests.test_core.CoreTests.test_reference_has_known_sample_answers) ... ok
+test_run_all_continues_after_one_engine_fails (tests.test_core.CoreTests.test_run_all_continues_after_one_engine_fails) ... ok
+test_run_checks_the_database_before_asking_questions (tests.test_core.CoreTests.test_run_checks_the_database_before_asking_questions) ... ok
+test_wizard_asks_only_for_missing_options (tests.test_core.CoreTests.test_wizard_asks_only_for_missing_options) ... ok
+test_concurrent_mongo_batches_and_failed_run (tests.test_integration.DatabaseIntegrationTests.test_concurrent_mongo_batches_and_failed_run) ... 
+================================================================
+  [OK] Run 1 finished: MongoDB
+    Runtime   : 0.1 s
+    Records   : 11 in 1 non-empty batch(es), 3 malformed
+    Stored in : PostgreSQL (runs, batches, q1_daily_traffic, q2_top_resources, q3_hourly_errors)
+    Show again: python -m nasa_etl.report --run-id 1
+================================================================
+
+  reference batch 1: 11 records, 3 malformed
+PASS run 1: every persisted row and batch statistic matches independent reference
+
+================================================================
+  [OK] Run 2 finished: MongoDB
+    Runtime   : 0.2 s
+    Records   : 11 in 4 non-empty batch(es), 3 malformed
+    Stored in : PostgreSQL (runs, batches, q1_daily_traffic, q2_top_resources, q3_hourly_errors)
+    Show again: python -m nasa_etl.report --run-id 2
+================================================================
+
+  reference batch 1: 3 records, 0 malformed
+  reference batch 2: 3 records, 0 malformed
+  reference batch 3: 3 records, 1 malformed
+  reference batch 4: 2 records, 2 malformed
+PASS run 2: every persisted row and batch statistic matches independent reference
+ok
+test_group_uniqueness_and_cascade (tests.test_integration.DatabaseIntegrationTests.test_group_uniqueness_and_cascade) ... ok
+test_transport_and_derby_lock (tests.test_integration.HiveTests.test_transport_and_derby_lock) ... ok
+test_boundary_records_match_reference (tests.test_integration.MapReduceTests.test_boundary_records_match_reference) ... ok
+test_boundary_records_match_reference (tests.test_integration.PigTests.test_boundary_records_match_reference) ... ok
+test_combiner_on_off_and_reference_agree (tests.test_mapreduce_opt.CombinerEquivalenceTests.test_combiner_on_off_and_reference_agree) ... ok
+test_parallel_mappers_on_many_small_splits_agree (tests.test_mapreduce_opt.CombinerEquivalenceTests.test_parallel_mappers_on_many_small_splits_agree)
+Seven or so splits (about 50 KB each) cut lines mid-way; LF-only record splitting must keep every line whole, ... ok
+test_average_rounds_once_in_postgres (tests.test_postgres.PostgresTests.test_average_rounds_once_in_postgres) ... ok
+test_documented_cli_flags_and_test_names (tests.test_readme.ReadmeTests.test_documented_cli_flags_and_test_names) ... ok
+test_local_links (tests.test_readme.ReadmeTests.test_local_links) ... ok
+test_bad_cached_tool_archive_never_extracts (tests.test_review.ReviewTests.test_bad_cached_tool_archive_never_extracts) ... ok
+test_benchmark_groups_verified_repeats_and_batch_costs (tests.test_review.ReviewTests.test_benchmark_groups_verified_repeats_and_batch_costs) ... ok
+test_cleanup_skips_active_and_kept_mongo_data (tests.test_review.ReviewTests.test_cleanup_skips_active_and_kept_mongo_data) ... ok
+test_cli_input_uses_cwd_and_config_input_uses_project_root (tests.test_review.ReviewTests.test_cli_input_uses_cwd_and_config_input_uses_project_root) ... ok
+test_hive_result_reader_preserves_literal_null_marker (tests.test_review.ReviewTests.test_hive_result_reader_preserves_literal_null_marker) ... ok
+test_missing_config_variable_names_only_the_variable (tests.test_review.ReviewTests.test_missing_config_variable_names_only_the_variable) ... ok
+test_mongo_batches_consume_one_insert_chunk_at_a_time (tests.test_review.ReviewTests.test_mongo_batches_consume_one_insert_chunk_at_a_time) ... ok
+test_native_regexes_match (tests.test_review.ReviewTests.test_native_regexes_match) ... ok
+test_psql_bootstrap_keeps_password_out_of_argv (tests.test_review.ReviewTests.test_psql_bootstrap_keeps_password_out_of_argv) ... ok
+test_reference_uses_ascii_space_between_fields (tests.test_review.ReviewTests.test_reference_uses_ascii_space_between_fields) ... ok
+test_report_precision_and_duplicate_diffs (tests.test_review.ReviewTests.test_report_precision_and_duplicate_diffs) ... ok
+test_setup_generates_private_password_and_preserves_existing (tests.test_review.ReviewTests.test_setup_generates_private_password_and_preserves_existing) ... ok
+test_streaming_batch_boundaries_and_hive_transport (tests.test_review.ReviewTests.test_streaming_batch_boundaries_and_hive_transport) ... ok
+test_foreign_host_is_refused (tests.test_web.HttpGuardTests.test_foreign_host_is_refused) ... ok
+test_page_and_status (tests.test_web.HttpGuardTests.test_page_and_status) ... ok
+test_post_needs_json (tests.test_web.HttpGuardTests.test_post_needs_json) ... ok
+test_unknown_table_is_refused (tests.test_web.HttpGuardTests.test_unknown_table_is_refused) ... ok
+test_batch_size_points_are_medians_within_one_dataset (tests.test_web.LiveTests.test_batch_size_points_are_medians_within_one_dataset) ... ok
+test_reads_runs_from_postgres (tests.test_web.LiveTests.test_reads_runs_from_postgres) ... ok
+test_estimate_batches (tests.test_web.OfflineTests.test_estimate_batches) ... ok
+test_pipeline_command_matches_cli (tests.test_web.OfflineTests.test_pipeline_command_matches_cli) ... ok
+test_plain_values (tests.test_web.OfflineTests.test_plain_values) ... ok
+test_rejects_unknown_engine_and_file (tests.test_web.OfflineTests.test_rejects_unknown_engine_and_file) ... ok
+test_table_sql_reads_only_whitelisted_tables (tests.test_web.OfflineTests.test_table_sql_reads_only_whitelisted_tables) ... ok
+
+----------------------------------------------------------------------
+Ran 58 tests in 79.699s
+
+OK
+Cleaned interrupted MongoDB staging for cccccccccccccccccccccccccccccccc
+Cleaned interrupted MongoDB staging for bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+
+real	1m20.097s
+user	2m37.620s
+sys	0m7.717s

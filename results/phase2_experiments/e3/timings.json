@@ -1,0 +1,312 @@
+{
+  "environment": {
+    "kernel": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "logical_cpus": 12,
+    "ram": "15498844 kB",
+    "work_filesystem": "/dev/nvme0n1p5 ext4",
+    "block_devices": [
+      "loop0                                  0",
+      "loop1                                  0",
+      "loop2                                  0",
+      "loop3                                  0",
+      "loop4                                  0",
+      "loop5                                  0",
+      "loop6                                  0",
+      "loop7                                  0",
+      "loop8                                  0",
+      "loop9                                  0",
+      "loop10                                 0",
+      "loop11                                 0",
+      "loop12                                 0",
+      "loop13                                 0",
+      "loop14                                 0",
+      "loop15                                 0",
+      "loop16                                 0",
+      "loop17                                 0",
+      "loop18                                 0",
+      "loop19                                 0",
+      "loop20                                 0",
+      "loop21                                 0",
+      "loop22                                 0",
+      "loop23                                 0",
+      "loop24                                 0",
+      "nvme0n1 Micron MTFDKCD512QGN-1BN1AABLA 0"
+    ]
+  },
+  "inputs": [
+    "~/nasa-etl/data/raw/NASA_access_log_Jul95",
+    "~/nasa-etl/data/raw/NASA_access_log_Aug95"
+  ],
+  "trials": [
+    {
+      "repeat": 1,
+      "batch_size": 250000,
+      "records": 3461613,
+      "malformed": 48,
+      "batches": 14,
+      "result_rows": {
+        "q1": 628,
+        "q2": 300,
+        "q3": 2751
+      },
+      "final_rows": {
+        "q1": 288,
+        "q2": 20,
+        "q3": 1369
+      },
+      "runs": [
+        {
+          "run_id": 93,
+          "pipeline": "mongo",
+          "runtime_seconds": 103.161,
+          "final_seconds": 22.243
+        },
+        {
+          "run_id": 94,
+          "pipeline": "hive",
+          "runtime_seconds": 642.738,
+          "final_seconds": 35.856
+        },
+        {
+          "run_id": 95,
+          "pipeline": "pig",
+          "runtime_seconds": 283.783,
+          "final_seconds": 53.18
+        },
+        {
+          "run_id": 96,
+          "pipeline": "mapreduce",
+          "runtime_seconds": 112.147,
+          "final_seconds": 21.539
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "batch_size": 500000,
+      "records": 3461613,
+      "malformed": 48,
+      "batches": 7,
+      "result_rows": {
+        "q1": 600,
+        "q2": 160,
+        "q3": 2744
+      },
+      "final_rows": {
+        "q1": 288,
+        "q2": 20,
+        "q3": 1369
+      },
+      "runs": [
+        {
+          "run_id": 97,
+          "pipeline": "hive",
+          "runtime_seconds": 509.326,
+          "final_seconds": 33.117
+        },
+        {
+          "run_id": 98,
+          "pipeline": "pig",
+          "runtime_seconds": 229.073,
+          "final_seconds": 54.966
+        },
+        {
+          "run_id": 99,
+          "pipeline": "mapreduce",
+          "runtime_seconds": 80.969,
+          "final_seconds": 21.475
+        },
+        {
+          "run_id": 100,
+          "pipeline": "mongo",
+          "runtime_seconds": 111.382,
+          "final_seconds": 25.036
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "batch_size": 3461613,
+      "records": 3461613,
+      "malformed": 48,
+      "batches": 1,
+      "result_rows": {
+        "q1": 576,
+        "q2": 40,
+        "q3": 2738
+      },
+      "final_rows": {
+        "q1": 288,
+        "q2": 20,
+        "q3": 1369
+      },
+      "runs": [
+        {
+          "run_id": 101,
+          "pipeline": "pig",
+          "runtime_seconds": 116.126,
+          "final_seconds": 0.046
+        },
+        {
+          "run_id": 102,
+          "pipeline": "mapreduce",
+          "runtime_seconds": 32.531,
+          "final_seconds": 0.041
+        },
+        {
+          "run_id": 103,
+          "pipeline": "mongo",
+          "runtime_seconds": 103.826,
+          "final_seconds": 0.058
+        },
+        {
+          "run_id": 104,
+          "pipeline": "hive",
+          "runtime_seconds": 317.047,
+          "final_seconds": 0.048
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "batch_size": 250000,
+      "pipeline": "mongo",
+      "repeats": 1,
+      "median_seconds": 103.161,
+      "min_seconds": 103.161,
+      "max_seconds": 103.161,
+      "median_batch_only_seconds": 80.918,
+      "median_final_seconds": 22.243
+    },
+    {
+      "batch_size": 250000,
+      "pipeline": "hive",
+      "repeats": 1,
+      "median_seconds": 642.738,
+      "min_seconds": 642.738,
+      "max_seconds": 642.738,
+      "median_batch_only_seconds": 606.8820000000001,
+      "median_final_seconds": 35.856
+    },
+    {
+      "batch_size": 250000,
+      "pipeline": "pig",
+      "repeats": 1,
+      "median_seconds": 283.783,
+      "min_seconds": 283.783,
+      "max_seconds": 283.783,
+      "median_batch_only_seconds": 230.603,
+      "median_final_seconds": 53.18
+    },
+    {
+      "batch_size": 250000,
+      "pipeline": "mapreduce",
+      "repeats": 1,
+      "median_seconds": 112.147,
+      "min_seconds": 112.147,
+      "max_seconds": 112.147,
+      "median_batch_only_seconds": 90.608,
+      "median_final_seconds": 21.539
+    },
+    {
+      "batch_size": 500000,
+      "pipeline": "mongo",
+      "repeats": 1,
+      "median_seconds": 111.382,
+      "min_seconds": 111.382,
+      "max_seconds": 111.382,
+      "median_batch_only_seconds": 86.346,
+      "median_final_seconds": 25.036
+    },
+    {
+      "batch_size": 500000,
+      "pipeline": "hive",
+      "repeats": 1,
+      "median_seconds": 509.326,
+      "min_seconds": 509.326,
+      "max_seconds": 509.326,
+      "median_batch_only_seconds": 476.209,
+      "median_final_seconds": 33.117
+    },
+    {
+      "batch_size": 500000,
+      "pipeline": "pig",
+      "repeats": 1,
+      "median_seconds": 229.073,
+      "min_seconds": 229.073,
+      "max_seconds": 229.073,
+      "median_batch_only_seconds": 174.107,
+      "median_final_seconds": 54.966
+    },
+    {
+      "batch_size": 500000,
+      "pipeline": "mapreduce",
+      "repeats": 1,
+      "median_seconds": 80.969,
+      "min_seconds": 80.969,
+      "max_seconds": 80.969,
+      "median_batch_only_seconds": 59.49399999999999,
+      "median_final_seconds": 21.475
+    },
+    {
+      "batch_size": 3461613,
+      "pipeline": "mongo",
+      "repeats": 1,
+      "median_seconds": 103.826,
+      "min_seconds": 103.826,
+      "max_seconds": 103.826,
+      "median_batch_only_seconds": 103.76799999999999,
+      "median_final_seconds": 0.058
+    },
+    {
+      "batch_size": 3461613,
+      "pipeline": "hive",
+      "repeats": 1,
+      "median_seconds": 317.047,
+      "min_seconds": 317.047,
+      "max_seconds": 317.047,
+      "median_batch_only_seconds": 316.999,
+      "median_final_seconds": 0.048
+    },
+    {
+      "batch_size": 3461613,
+      "pipeline": "pig",
+      "repeats": 1,
+      "median_seconds": 116.126,
+      "min_seconds": 116.126,
+      "max_seconds": 116.126,
+      "median_batch_only_seconds": 116.08,
+      "median_final_seconds": 0.046
+    },
+    {
+      "batch_size": 3461613,
+      "pipeline": "mapreduce",
+      "repeats": 1,
+      "median_seconds": 32.531,
+      "min_seconds": 32.531,
+      "max_seconds": 32.531,
+      "median_batch_only_seconds": 32.49,
+      "median_final_seconds": 0.041
+    }
+  ],
+  "estimated_costs": {
+    "mongo": {
+      "seconds_per_batch": -1.7306220472440927,
+      "seconds_per_record": 2.9765091691779722e-05
+    },
+    "hive": {
+      "seconds_per_batch": 22.198622047244097,
+      "seconds_per_record": 8.779339910427403e-05
+    },
+    "pig": {
+      "seconds_per_batch": 8.789106299212598,
+      "seconds_per_record": 3.1529584754980104e-05
+    },
+    "mapreduce": {
+      "seconds_per_batch": 4.469905511811024,
+      "seconds_per_record": 8.113181026702241e-06
+    }
+  }
+}

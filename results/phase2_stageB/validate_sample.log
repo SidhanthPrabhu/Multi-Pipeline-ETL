@@ -1,0 +1,20 @@
+Running sample/mongo; log: ~/nasa-etl/work/validation/20261128T102016458472Z/sample_mongo.log
+Running sample/hive; log: ~/nasa-etl/work/validation/20261128T102016458472Z/sample_hive.log
+PASS runs 9/10: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 2 records, 0 malformed
+  reference batch 2: 2 records, 0 malformed
+  reference batch 3: 1 records, 1 malformed
+PASS run 9: every persisted row and batch statistic matches independent reference
+PASS run 10: every persisted row and batch statistic matches independent reference
+Running edge/mongo; log: ~/nasa-etl/work/validation/20261128T102016458472Z/edge_mongo.log
+Running edge/hive; log: ~/nasa-etl/work/validation/20261128T102016458472Z/edge_hive.log
+PASS runs 11/12: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 54 records, 16 malformed
+PASS run 11: every persisted row and batch statistic matches independent reference
+PASS run 12: every persisted row and batch statistic matches independent reference
+Running empty/mongo; log: ~/nasa-etl/work/validation/20261128T102016458472Z/empty_mongo.log
+Running empty/hive; log: ~/nasa-etl/work/validation/20261128T102016458472Z/empty_hive.log
+PASS runs 13/14: metadata, batch counts and all Q1-Q3 rows match
+PASS run 13: every persisted row and batch statistic matches independent reference
+PASS run 14: every persisted row and batch statistic matches independent reference
+ALL CHECKS PASSED. Results: ~/nasa-etl/work/validation/20261128T102016458472Z/results.json

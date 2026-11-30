@@ -1,0 +1,11 @@
+Running nasa/mapreduce; log: ~/nasa-etl/work/validation/20261130T140004286180Z/nasa_mapreduce.log
+  reference batch 1: 1,000,000 records, 7 malformed
+  reference batch 2: 1,000,000 records, 14 malformed
+  reference batch 3: 1,000,000 records, 19 malformed
+  reference batch 4: 461,613 records, 8 malformed
+PASS run 255: every persisted row and batch statistic matches independent reference
+ALL CHECKS PASSED. Results: ~/nasa-etl/work/validation/20261130T140004286180Z/results.json
+
+real	1m38.200s
+user	3m40.668s
+sys	0m6.480s

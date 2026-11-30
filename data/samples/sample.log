@@ -1,0 +1,5 @@
+199.72.81.55 - - [01/Jul/1995:00:00:01 -0400] "GET /history/apollo/ HTTP/1.0" 200 6245
+unicomp6.unicomp.net - - [01/Jul/1995:00:00:06 -0400] "GET /shuttle/countdown/ HTTP/1.0" 200 3985
+alyssa.prodigy.com - - [01/Jul/1995:00:00:15 -0400] "GET /shuttle/missions/sts-71/sts-71-patch-small.gif" 200 -
+burger.letters.com - - [01/Jul/1995:00:00:11 -0400] "GET /shuttle/countdown/liftoff.html" 304 0
+corrupt_malformed_line_example_without_brackets_or_status

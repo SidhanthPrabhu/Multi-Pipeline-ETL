@@ -1,0 +1,39 @@
+{
+  "nasa": {
+    "records": 3461613,
+    "malformed": 48,
+    "batches": 4,
+    "result_rows": {
+      "q1": 588,
+      "q2": 100,
+      "q3": 2741
+    },
+    "final_rows": {
+      "q1": 288,
+      "q2": 20,
+      "q3": 1369
+    },
+    "runs": [
+      {
+        "run_id": 77,
+        "pipeline": "mongo",
+        "runtime_seconds": 113.459
+      },
+      {
+        "run_id": 78,
+        "pipeline": "hive",
+        "runtime_seconds": 366.393
+      },
+      {
+        "run_id": 79,
+        "pipeline": "pig",
+        "runtime_seconds": 165.117
+      },
+      {
+        "run_id": 80,
+        "pipeline": "mapreduce",
+        "runtime_seconds": 61.48
+      }
+    ]
+  }
+}

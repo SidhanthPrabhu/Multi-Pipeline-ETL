@@ -1,0 +1,16 @@
+{
+  "NASA_access_log_Jul95": {
+    "url": "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz",
+    "gzip_sha256": "199109ed0f273e095da6ccd5fc9dc4cd8bb58daa06d62135e62090fea9d27488",
+    "raw_sha256": "96551161b5bdcaacbc3c17fa108191c478fb35dfe87895c16e34a8f6552bf29a",
+    "records": 1891715,
+    "raw_bytes": 205242368
+  },
+  "NASA_access_log_Aug95": {
+    "url": "https://ita.ee.lbl.gov/traces/NASA_access_log_Aug95.gz",
+    "gzip_sha256": "14995aed0ba4558ab832613ebea9a3ef2d87cb4297fc67f5694e0032bbb6b788",
+    "raw_sha256": "c656a5665fcf9c8442bc9e09762de1411f1b97e7bbee65803c6738cdde4cf302",
+    "records": 1569898,
+    "raw_bytes": 167813770
+  }
+}

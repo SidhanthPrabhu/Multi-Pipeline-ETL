@@ -1,0 +1,21 @@
+Running nasa/mongo; log: ~/nasa-etl/work/validation/20261128T112530273665Z/nasa_mongo.log
+Running nasa/hive; log: ~/nasa-etl/work/validation/20261128T112530273665Z/nasa_hive.log
+Running nasa/pig; log: ~/nasa-etl/work/validation/20261128T112530273665Z/nasa_pig.log
+Running nasa/mapreduce; log: ~/nasa-etl/work/validation/20261128T112530273665Z/nasa_mapreduce.log
+PASS runs 73/74: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 73/75: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 73/76: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 20,000 records, 0 malformed
+  reference batch 2: 20,000 records, 0 malformed
+  reference batch 3: 20,000 records, 0 malformed
+  reference batch 4: 20,000 records, 0 malformed
+  reference batch 5: 20,000 records, 0 malformed
+PASS run 73: every persisted row and batch statistic matches independent reference
+PASS run 74: every persisted row and batch statistic matches independent reference
+PASS run 75: every persisted row and batch statistic matches independent reference
+PASS run 76: every persisted row and batch statistic matches independent reference
+ALL CHECKS PASSED. Results: ~/nasa-etl/work/validation/20261128T112530273665Z/results.json
+
+real	3m26.702s
+user	5m37.045s
+sys	0m14.645s

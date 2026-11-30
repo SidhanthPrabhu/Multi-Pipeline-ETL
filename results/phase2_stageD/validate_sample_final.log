@@ -1,0 +1,67 @@
+Running sample/mongo; log: ~/nasa-etl/work/validation/20261128T193422279740Z/sample_mongo.log
+Running sample/hive; log: ~/nasa-etl/work/validation/20261128T193422279740Z/sample_hive.log
+Running sample/pig; log: ~/nasa-etl/work/validation/20261128T193422279740Z/sample_pig.log
+Running sample/mapreduce; log: ~/nasa-etl/work/validation/20261128T193422279740Z/sample_mapreduce.log
+PASS runs 110/111: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 110/112: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 110/113: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 2 records, 0 malformed
+  reference batch 2: 2 records, 0 malformed
+  reference batch 3: 1 records, 1 malformed
+PASS run 110: every persisted row and batch statistic matches independent reference
+PASS run 111: every persisted row and batch statistic matches independent reference
+PASS run 112: every persisted row and batch statistic matches independent reference
+PASS run 113: every persisted row and batch statistic matches independent reference
+Running edge/mongo; log: ~/nasa-etl/work/validation/20261128T193422279740Z/edge_mongo.log
+Running edge/hive; log: ~/nasa-etl/work/validation/20261128T193422279740Z/edge_hive.log
+Running edge/pig; log: ~/nasa-etl/work/validation/20261128T193422279740Z/edge_pig.log
+Running edge/mapreduce; log: ~/nasa-etl/work/validation/20261128T193422279740Z/edge_mapreduce.log
+PASS runs 114/115: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 114/116: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 114/117: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 54 records, 16 malformed
+PASS run 114: every persisted row and batch statistic matches independent reference
+PASS run 115: every persisted row and batch statistic matches independent reference
+PASS run 116: every persisted row and batch statistic matches independent reference
+PASS run 117: every persisted row and batch statistic matches independent reference
+Running edge_batched/mongo; log: ~/nasa-etl/work/validation/20261128T193422279740Z/edge_batched_mongo.log
+Running edge_batched/hive; log: ~/nasa-etl/work/validation/20261128T193422279740Z/edge_batched_hive.log
+Running edge_batched/pig; log: ~/nasa-etl/work/validation/20261128T193422279740Z/edge_batched_pig.log
+Running edge_batched/mapreduce; log: ~/nasa-etl/work/validation/20261128T193422279740Z/edge_batched_mapreduce.log
+PASS runs 118/119: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 118/120: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 118/121: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 10 records, 1 malformed
+  reference batch 2: 10 records, 7 malformed
+  reference batch 3: 10 records, 8 malformed
+  reference batch 4: 10 records, 0 malformed
+  reference batch 5: 10 records, 0 malformed
+  reference batch 6: 4 records, 0 malformed
+PASS run 118: every persisted row and batch statistic matches independent reference
+PASS run 119: every persisted row and batch statistic matches independent reference
+PASS run 120: every persisted row and batch statistic matches independent reference
+PASS run 121: every persisted row and batch statistic matches independent reference
+Running calendar/mongo; log: ~/nasa-etl/work/validation/20261128T193422279740Z/calendar_mongo.log
+Running calendar/hive; log: ~/nasa-etl/work/validation/20261128T193422279740Z/calendar_hive.log
+Running calendar/pig; log: ~/nasa-etl/work/validation/20261128T193422279740Z/calendar_pig.log
+Running calendar/mapreduce; log: ~/nasa-etl/work/validation/20261128T193422279740Z/calendar_mapreduce.log
+PASS runs 122/123: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 122/124: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 122/125: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 4 records, 2 malformed
+PASS run 122: every persisted row and batch statistic matches independent reference
+PASS run 123: every persisted row and batch statistic matches independent reference
+PASS run 124: every persisted row and batch statistic matches independent reference
+PASS run 125: every persisted row and batch statistic matches independent reference
+Running empty/mongo; log: ~/nasa-etl/work/validation/20261128T193422279740Z/empty_mongo.log
+Running empty/hive; log: ~/nasa-etl/work/validation/20261128T193422279740Z/empty_hive.log
+Running empty/pig; log: ~/nasa-etl/work/validation/20261128T193422279740Z/empty_pig.log
+Running empty/mapreduce; log: ~/nasa-etl/work/validation/20261128T193422279740Z/empty_mapreduce.log
+PASS runs 126/127: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 126/128: metadata, batch counts and all Q1-Q3 rows match
+PASS runs 126/129: metadata, batch counts and all Q1-Q3 rows match
+PASS run 126: every persisted row and batch statistic matches independent reference
+PASS run 127: every persisted row and batch statistic matches independent reference
+PASS run 128: every persisted row and batch statistic matches independent reference
+PASS run 129: every persisted row and batch statistic matches independent reference
+ALL CHECKS PASSED. Results: ~/nasa-etl/work/validation/20261128T193422279740Z/results.json

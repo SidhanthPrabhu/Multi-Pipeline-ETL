@@ -1,0 +1,7 @@
+Running nasa/mongo; log: ~/nasa-etl/work/validation/20261128T102136151928Z/nasa_mongo.log
+Running nasa/hive; log: ~/nasa-etl/work/validation/20261128T102136151928Z/nasa_hive.log
+PASS runs 15/16: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 100,000 records, 0 malformed
+PASS run 15: every persisted row and batch statistic matches independent reference
+PASS run 16: every persisted row and batch statistic matches independent reference
+ALL CHECKS PASSED. Results: ~/nasa-etl/work/validation/20261128T102136151928Z/results.json

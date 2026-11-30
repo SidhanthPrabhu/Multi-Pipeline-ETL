@@ -1,0 +1,146 @@
+[
+  {
+    "batch_size": 1000000,
+    "repeats": 3,
+    "compare_runs_pass": true,
+    "compare_runs_output": "PASS runs 256/257: metadata, batch counts and all Q1-Q3 rows match",
+    "baseline": {
+      "run_ids": [
+        256,
+        258,
+        260
+      ],
+      "runtime_seconds": [
+        96.463,
+        96.203,
+        95.944
+      ],
+      "final_seconds": [
+        31.989,
+        31.837,
+        31.843
+      ],
+      "median_seconds": 96.203,
+      "median_final_seconds": 31.843
+    },
+    "optimised": {
+      "run_ids": [
+        257,
+        259,
+        261
+      ],
+      "runtime_seconds": [
+        52.58,
+        51.249,
+        47.749
+      ],
+      "final_seconds": [
+        16.769,
+        15.375,
+        15.084
+      ],
+      "median_seconds": 51.249,
+      "median_final_seconds": 15.375
+    },
+    "speedup_percent": 46.7
+  },
+  {
+    "batch_size": 500000,
+    "repeats": 1,
+    "compare_runs_pass": true,
+    "compare_runs_output": "PASS runs 262/263: metadata, batch counts and all Q1-Q3 rows match",
+    "baseline": {
+      "run_ids": [
+        262
+      ],
+      "runtime_seconds": [
+        116.593
+      ],
+      "final_seconds": [
+        31.832
+      ],
+      "median_seconds": 116.593,
+      "median_final_seconds": 31.832
+    },
+    "optimised": {
+      "run_ids": [
+        263
+      ],
+      "runtime_seconds": [
+        63.779
+      ],
+      "final_seconds": [
+        14.193
+      ],
+      "median_seconds": 63.779,
+      "median_final_seconds": 14.193
+    },
+    "speedup_percent": 45.3
+  },
+  {
+    "batch_size": 250000,
+    "repeats": 1,
+    "compare_runs_pass": true,
+    "compare_runs_output": "PASS runs 264/265: metadata, batch counts and all Q1-Q3 rows match",
+    "baseline": {
+      "run_ids": [
+        264
+      ],
+      "runtime_seconds": [
+        121.697
+      ],
+      "final_seconds": [
+        26.7
+      ],
+      "median_seconds": 121.697,
+      "median_final_seconds": 26.7
+    },
+    "optimised": {
+      "run_ids": [
+        265
+      ],
+      "runtime_seconds": [
+        89.946
+      ],
+      "final_seconds": [
+        14.971
+      ],
+      "median_seconds": 89.946,
+      "median_final_seconds": 14.971
+    },
+    "speedup_percent": 26.1
+  },
+  {
+    "batch_size": 3461613,
+    "repeats": 1,
+    "compare_runs_pass": true,
+    "compare_runs_output": "PASS runs 266/267: metadata, batch counts and all Q1-Q3 rows match",
+    "baseline": {
+      "run_ids": [
+        266
+      ],
+      "runtime_seconds": [
+        43.816
+      ],
+      "final_seconds": [
+        0.074
+      ],
+      "median_seconds": 43.816,
+      "median_final_seconds": 0.074
+    },
+    "optimised": {
+      "run_ids": [
+        267
+      ],
+      "runtime_seconds": [
+        20.869
+      ],
+      "final_seconds": [
+        0.074
+      ],
+      "median_seconds": 20.869,
+      "median_final_seconds": 0.074
+    },
+    "speedup_percent": 52.4
+  }
+]

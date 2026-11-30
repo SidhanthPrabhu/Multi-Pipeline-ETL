@@ -1,0 +1,3 @@
+run_id,pipeline_name,query_name,batch_size_config,input_files,status,started_at,finished_at,runtime_seconds,non_empty_batches,total_processed_records,avg_batch_size,malformed_count,recorded_at
+19,mongo,"Q1,Q2,Q3",1000000,"~/etl_phase1/data/NASA_access_log_Jul95, ~/etl_phase1/data/NASA_access_log_Aug95",completed,2026-11-17 09:34:45.894236,2026-11-17 09:39:32.431226,286.532,4,3461613,865403.25,48,2026-11-17 09:34:45.894236
+20,hive,"Q1,Q2,Q3",1000000,"~/etl_phase1/data/NASA_access_log_Jul95, ~/etl_phase1/data/NASA_access_log_Aug95",completed,2026-11-17 09:39:33.317324,2026-11-17 09:52:34.997184,781.670,4,3461613,865403.25,48,2026-11-17 09:39:33.317324

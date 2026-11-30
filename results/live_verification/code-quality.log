@@ -1,0 +1,97 @@
+Inputs: *.py in nasa_etl/, scripts/ and tests/, excluding pig_pipeline.py and mapreduce_pipeline.py.
+Phase 1 Python files: 25 (ETL package, scripts and tests; two placeholder modules excluded).
+Python compilation and indentation checks passed.
+
+$ ruff --version 
+ruff 0.17.5
+Exit status 0
+
+$ python -m mypy --version 
+mypy 2.4.1 (compiled: yes)
+Exit status 0
+
+$ ruff check --output-format concise <Phase 1 files>
+nasa_etl/compare_runs.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+nasa_etl/config.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+nasa_etl/config.py:39:9: TRY004 Prefer `TypeError` exception for invalid type
+nasa_etl/db.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+nasa_etl/download_data.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+nasa_etl/main.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+nasa_etl/pipelines/hive_pipeline.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+nasa_etl/pipelines/hive_pipeline.py:65:16: PLW1510 `subprocess.run` without explicit `check` argument
+nasa_etl/pipelines/mongo_pipeline.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+nasa_etl/report.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+nasa_etl/report.py:58:6: ISC004 Unparenthesized implicit string concatenation in collection
+nasa_etl/report.py:64:5: RUF059 Unpacked variable `h` is never used
+nasa_etl/validate.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+nasa_etl/validate.py:60:20: PLW1510 `subprocess.run` without explicit `check` argument
+nasa_etl/validate.py:120:51: UP017 [*] Use `datetime.UTC` alias
+nasa_etl/verification/reference.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+scripts/benchmark.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+scripts/benchmark.py:67:46: UP017 [*] Use `datetime.UTC` alias
+scripts/export_results.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+scripts/manage.py:3:1: I001 [*] Import block is un-sorted or un-formatted
+scripts/manage.py:21:1: I001 [*] Import block is un-sorted or un-formatted
+scripts/manage.py:42:32: ISC004 Unparenthesized implicit string concatenation in collection
+scripts/manage.py:195:12: PLW1510 `subprocess.run` without explicit `check` argument
+scripts/manage.py:259:12: PLW1510 `subprocess.run` without explicit `check` argument
+scripts/manage.py:269:12: BLE001 Do not catch blind exception: `Exception`
+tests/test_core.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+tests/test_core.py:32:17: PLW1510 `subprocess.run` without explicit `check` argument
+tests/test_integration.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+tests/test_postgres.py:2:1: I001 [*] Import block is un-sorted or un-formatted
+tests/test_review.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+Found 30 errors.
+[*] 20 fixable with `--fix` (3 unsafe fixes available with `--fix --unsafe-fixes`).
+Exit status 1
+
+$ ruff format --check --output-format concise <Phase 1 files>
+nasa_etl/compare_runs.py:3:1: unformatted: File would be reformatted
+nasa_etl/config.py:2:1: unformatted: File would be reformatted
+nasa_etl/db.py:2:1: unformatted: File would be reformatted
+nasa_etl/download_data.py:3:1: unformatted: File would be reformatted
+nasa_etl/main.py:4:1: unformatted: File would be reformatted
+nasa_etl/paths.py:2:1: unformatted: File would be reformatted
+nasa_etl/pipelines/__init__.py:3:1: unformatted: File would be reformatted
+nasa_etl/pipelines/base.py:3:1: unformatted: File would be reformatted
+nasa_etl/pipelines/hive_pipeline.py:3:1: unformatted: File would be reformatted
+nasa_etl/pipelines/mongo_pipeline.py:3:1: unformatted: File would be reformatted
+nasa_etl/report.py:3:1: unformatted: File would be reformatted
+nasa_etl/validate.py:3:1: unformatted: File would be reformatted
+nasa_etl/verification/reference.py:2:1: unformatted: File would be reformatted
+scripts/benchmark.py:3:1: unformatted: File would be reformatted
+scripts/export_results.py:3:1: unformatted: File would be reformatted
+scripts/manage.py:3:1: unformatted: File would be reformatted
+tests/test_core.py:21:33: unformatted: File would be reformatted
+tests/test_integration.py:2:1: unformatted: File would be reformatted
+tests/test_postgres.py:2:1: unformatted: File would be reformatted
+tests/test_readme.py:2:1: unformatted: File would be reformatted
+tests/test_review.py:21:47: unformatted: File would be reformatted
+21 files would be reformatted, 4 files already formatted
+Exit status 1
+
+$ python -m mypy --explicit-package-bases --check-untyped-defs <Phase 1 files>
+nasa_etl/verification/reference.py:35: error: Need type annotation for "q1"  [var-annotated]
+nasa_etl/verification/reference.py:36: error: Need type annotation for "q2"  [var-annotated]
+nasa_etl/verification/reference.py:37: error: Need type annotation for "q3"  [var-annotated]
+nasa_etl/verification/reference.py:49: error: Unsupported operand types for + ("object" and "int")  [operator]
+nasa_etl/verification/reference.py:51: error: "object" has no attribute "add"  [attr-defined]
+nasa_etl/verification/reference.py:53: error: Unsupported operand types for + ("object" and "int")  [operator]
+nasa_etl/verification/reference.py:55: error: Unsupported operand types for + ("object" and "int")  [operator]
+nasa_etl/verification/reference.py:56: error: "object" has no attribute "add"  [attr-defined]
+nasa_etl/verification/reference.py:61: error: Argument 1 to "len" has incompatible type "object"; expected "Sized"  [arg-type]
+nasa_etl/verification/reference.py:61: error: Unsupported operand type for unary - ("object")  [operator]
+nasa_etl/verification/reference.py:62: error: Argument 1 to "Decimal" has incompatible type "object"; expected "Decimal | float | str | tuple[int, Sequence[int], int]"  [arg-type]
+nasa_etl/verification/reference.py:62: error: Unsupported operand types for / ("Decimal" and "object")  [operator]
+nasa_etl/verification/reference.py:62: error: Argument 1 to "len" has incompatible type "object"; expected "Sized"  [arg-type]
+nasa_etl/config.py:13: error: Incompatible types in assignment (expression has type "None", variable has type "Callable[[str | PathLike[str] | None, IO[str] | None, bool, bool, bool, str | None], bool]")  [assignment]
+nasa_etl/config.py:43: error: Function "load_dotenv" could always be true in boolean context  [truthy-function]
+nasa_etl/validate.py:22: error: Need type annotation for "want"  [var-annotated]
+nasa_etl/pipelines/mongo_pipeline.py:83: error: Need type annotation for "client"  [var-annotated]
+nasa_etl/pipelines/mongo_pipeline.py:139: error: Need type annotation for "client"  [var-annotated]
+scripts/manage.py:265: error: Need type annotation for "c"  [var-annotated]
+scripts/manage.py:330: error: Need type annotation for "c"  [var-annotated]
+tests/test_review.py:47: error: Value of type "Match[str] | None" is not indexable  [index]
+tests/test_review.py:117: error: Argument 1 to "len" has incompatible type "str | None"; expected "Sized"  [arg-type]
+Found 22 errors in 6 files (checked 25 source files)
+Exit status 1

@@ -1,0 +1,30 @@
+Running nasa/mongo; log: ~/submission/deliverables/work/validation/20261119T085335448467Z/nasa_mongo.log
+Running nasa/hive; log: ~/submission/deliverables/work/validation/20261119T085335448467Z/nasa_hive.log
+PASS runs 5/6: metadata, batch counts and all Q1-Q3 rows match
+  reference batch 1: 100,000 records, 0 malformed
+PASS run 5: every persisted row and batch statistic matches independent reference
+PASS run 6: every persisted row and batch statistic matches independent reference
+ALL CHECKS PASSED. Results: ~/submission/deliverables/work/validation/20261119T085335448467Z/results.json
+
+{
+  "records": 100000,
+  "malformed": 0,
+  "batches": 1,
+  "result_rows": {
+    "q1": 9,
+    "q2": 20,
+    "q3": 41
+  },
+  "runs": [
+    {
+      "run_id": 5,
+      "pipeline": "mongo",
+      "runtime_seconds": 5.709
+    },
+    {
+      "run_id": 6,
+      "pipeline": "hive",
+      "runtime_seconds": 48.582
+    }
+  ]
+}

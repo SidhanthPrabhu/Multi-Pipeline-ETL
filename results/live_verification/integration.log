@@ -1,0 +1,40 @@
+test_batches_preserve_raw_content_and_span_files (tests.test_core.CoreTests.test_batches_preserve_raw_content_and_span_files) ... ok
+test_cleanup_on_query_failure_and_record_loss (tests.test_core.CoreTests.test_cleanup_on_query_failure_and_record_loss) ... ok
+test_cli_rejects_invalid_limits_before_connections (tests.test_core.CoreTests.test_cli_rejects_invalid_limits_before_connections) ... ok
+test_empty_tables_render (tests.test_core.CoreTests.test_empty_tables_render) ... ok
+test_phase_two_hooks_fail_clearly (tests.test_core.CoreTests.test_phase_two_hooks_fail_clearly) ... ok
+test_reference_edge_cases_and_top_twenty (tests.test_core.CoreTests.test_reference_edge_cases_and_top_twenty) ... ok
+test_reference_has_known_sample_answers (tests.test_core.CoreTests.test_reference_has_known_sample_answers) ... ok
+test_concurrent_mongo_batches_and_failed_run (tests.test_integration.DatabaseIntegrationTests.test_concurrent_mongo_batches_and_failed_run) ...   reference batch 1: 11 records, 3 malformed
+PASS run 1: every persisted row and batch statistic matches independent reference
+  reference batch 1: 3 records, 0 malformed
+  reference batch 2: 3 records, 0 malformed
+  reference batch 3: 3 records, 1 malformed
+  reference batch 4: 2 records, 2 malformed
+PASS run 2: every persisted row and batch statistic matches independent reference
+ok
+test_group_uniqueness_and_cascade (tests.test_integration.DatabaseIntegrationTests.test_group_uniqueness_and_cascade) ... ok
+test_transport_and_derby_lock (tests.test_integration.HiveTests.test_transport_and_derby_lock) ... ok
+test_average_rounds_once_in_postgres (tests.test_postgres.PostgresTests.test_average_rounds_once_in_postgres) ... ok
+test_documented_cli_flags_and_test_names (tests.test_readme.ReadmeTests.test_documented_cli_flags_and_test_names) ... ok
+test_local_links (tests.test_readme.ReadmeTests.test_local_links) ... ok
+test_bad_cached_tool_archive_never_extracts (tests.test_review.ReviewTests.test_bad_cached_tool_archive_never_extracts) ... ok
+test_benchmark_groups_verified_repeats_and_batch_costs (tests.test_review.ReviewTests.test_benchmark_groups_verified_repeats_and_batch_costs) ... ok
+test_cleanup_skips_active_and_kept_mongo_data (tests.test_review.ReviewTests.test_cleanup_skips_active_and_kept_mongo_data) ... ok
+test_cli_input_uses_cwd_and_config_input_uses_project_root (tests.test_review.ReviewTests.test_cli_input_uses_cwd_and_config_input_uses_project_root) ... ok
+test_hive_result_reader_preserves_literal_null_marker (tests.test_review.ReviewTests.test_hive_result_reader_preserves_literal_null_marker) ... ok
+test_missing_config_variable_names_only_the_variable (tests.test_review.ReviewTests.test_missing_config_variable_names_only_the_variable) ... ok
+test_mongo_batches_consume_one_insert_chunk_at_a_time (tests.test_review.ReviewTests.test_mongo_batches_consume_one_insert_chunk_at_a_time) ... ok
+test_native_regexes_match (tests.test_review.ReviewTests.test_native_regexes_match) ... ok
+test_psql_bootstrap_keeps_password_out_of_argv (tests.test_review.ReviewTests.test_psql_bootstrap_keeps_password_out_of_argv) ... ok
+test_reference_uses_ascii_space_between_fields (tests.test_review.ReviewTests.test_reference_uses_ascii_space_between_fields) ... ok
+test_report_precision_and_duplicate_diffs (tests.test_review.ReviewTests.test_report_precision_and_duplicate_diffs) ... ok
+test_setup_generates_private_password_and_preserves_existing (tests.test_review.ReviewTests.test_setup_generates_private_password_and_preserves_existing) ... ok
+test_streaming_batch_boundaries_and_hive_transport (tests.test_review.ReviewTests.test_streaming_batch_boundaries_and_hive_transport) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 38.217s
+
+OK
+Cleaned interrupted MongoDB staging for bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+Cleaned interrupted MongoDB staging for cccccccccccccccccccccccccccccccc

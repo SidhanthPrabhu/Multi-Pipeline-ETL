@@ -1,0 +1,4 @@
+Hive run 3 interrupted with 8 committed batches and 80000 raw records.
+MongoDB run 1 completed in 135.711 seconds.
+MongoDB persisted Q1–Q3 rows, batch statistics and totals matched the Python reference. {'records': 3461613, 'malformed': 48, 'batches': 347, 'result_rows': {'q1': 1695, 'q2': 6940, 'q3': 1715}}
+All stored Q1–Q3 rows and counts in the first 8 Hive batches matched the verified MongoDB run.

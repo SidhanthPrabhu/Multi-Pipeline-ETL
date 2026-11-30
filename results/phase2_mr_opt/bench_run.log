@@ -1,0 +1,22 @@
+size=1000000 rep=1 baseline: run 256
+size=1000000 rep=1 optimised: run 257
+size=1000000 rep=2 baseline: run 258
+size=1000000 rep=2 optimised: run 259
+size=1000000 rep=3 baseline: run 260
+size=1000000 rep=3 optimised: run 261
+{"batch_size": 1000000, "speedup_percent": 46.7, "compare_runs_pass": true}
+size=500000 rep=1 baseline: run 262
+size=500000 rep=1 optimised: run 263
+{"batch_size": 500000, "speedup_percent": 45.3, "compare_runs_pass": true}
+size=250000 rep=1 baseline: run 264
+size=250000 rep=1 optimised: run 265
+{"batch_size": 250000, "speedup_percent": 26.1, "compare_runs_pass": true}
+size=3461613 rep=1 baseline: run 266
+size=3461613 rep=1 optimised: run 267
+{"batch_size": 3461613, "speedup_percent": 52.4, "compare_runs_pass": true}
+| batch size | baseline median s | optimised median s | change | rows identical |
+| --- | --- | --- | --- | --- |
+| 1,000,000 | 96.2 | 51.2 | -46.7% | yes |
+| 500,000 | 116.6 | 63.8 | -45.3% | yes |
+| 250,000 | 121.7 | 89.9 | -26.1% | yes |
+| 3,461,613 | 43.8 | 20.9 | -52.4% | yes |
