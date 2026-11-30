@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NASA Log ETL</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9; --surface-1: #ffffff; --border: #e3e5e8; --muted-bg: #f0f2f5;
+  --text-primary: #191919; --text-secondary: #666666; --grid: #e6e6e6;
+  --accent: #257de0; --accent-text: #ffffff;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --good: #0a7d1f; --good-bg: #e7f5ea; --bad: #c62828; --bad-bg: #fdecec; --warn: #9a6400; --warn-bg: #fff4dc;
+  --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111213; --surface-1: #191919; --border: #2c2e31; --muted-bg: #222427;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2e2e2e;
+    --accent: #338ced; --accent-text: #ffffff;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+    --good: #5cd174; --good-bg: #16301c; --bad: #ff7b7b; --bad-bg: #3a1a1a; --warn: #f0b84a; --warn-bg: #3a2d10;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+       background: var(--bg); color: var(--text-primary); }
+header { background: var(--surface-1); border-bottom: 1px solid var(--border); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.top { display: flex; align-items: center; gap: 16px; padding: 14px 0 10px; flex-wrap: wrap; }
+.top h1 { font-size: 17px; margin: 0; font-weight: 650; }
+.top .sub { color: var(--text-secondary); }
+.status { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 13px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-secondary); }
+.dot.ok { background: var(--good); } .dot.bad { background: var(--bad); }
+nav { display: flex; gap: 2px; overflow-x: auto; }
+nav a { padding: 9px 14px; color: var(--text-secondary); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+nav a:hover { color: var(--text-primary); }
+nav a.on { color: var(--text-primary); border-bottom-color: var(--accent); font-weight: 600; }
+main.wrap { padding-top: 22px; padding-bottom: 60px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+.card h2 { font-size: 15px; margin: 0 0 12px; font-weight: 650; }
+.card h3 { font-size: 13px; margin: 18px 0 8px; font-weight: 650; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.hint { color: var(--text-secondary); font-size: 13px; margin: 0 0 12px; }
+.row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+input[type=number], input[type=text], select {
+  font: inherit; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px;
+  background: var(--surface-1); color: var(--text-primary); min-width: 140px; }
+button { font: inherit; padding: 8px 14px; border-radius: 7px; border: 1px solid var(--border);
+         background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
+button:hover:not(:disabled) { background: var(--muted-bg); }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+button.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.choice { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
+.choice:hover { background: var(--muted-bg); }
+.choice.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.choice b { display: block; font-weight: 600; }
+.choice span { color: var(--text-secondary); font-size: 12px; }
+.choice input { margin-top: 3px; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 12px; position: sticky; top: 0; background: var(--surface-1); cursor: default; }
+th.sort { cursor: pointer; } th.sort:hover { color: var(--text-primary); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--muted-bg); }
+.tablebox { max-height: 440px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.tablebox table th:first-child, .tablebox table td:first-child { padding-left: 12px; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.badge.completed { background: var(--good-bg); color: var(--good); }
+.badge.failed { background: var(--bad-bg); color: var(--bad); }
+.badge.running { background: var(--warn-bg); color: var(--warn); }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 6px; }
+.stat { background: var(--muted-bg); border-radius: 8px; padding: 10px 12px; }
+.stat .k { font-size: 12px; color: var(--text-secondary); }
+.stat .v { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.stat .v small { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+pre, code.sql { font-family: var(--mono); font-size: 12px; }
+pre.log { background: var(--muted-bg); border-radius: 8px; padding: 10px 12px; max-height: 320px; overflow: auto; margin: 10px 0 0; white-space: pre-wrap; word-break: break-all; }
+code.sql { display: block; background: var(--muted-bg); padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; white-space: pre-wrap; }
+.progress { height: 10px; background: var(--muted-bg); border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
+.progress > div { height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s; }
+.progress.indet > div { width: 30% !important; animation: slide 1.2s infinite ease-in-out; }
+@keyframes slide { from { margin-left: -30%; } to { margin-left: 100%; } }
+.verdict { border-radius: 10px; padding: 14px 16px; font-weight: 650; font-size: 15px; margin: 12px 0; display: flex; gap: 10px; align-items: center; }
+.verdict.pass { background: var(--good-bg); color: var(--good); }
+.verdict.fail { background: var(--bad-bg); color: var(--bad); }
+.verdict .detail { font-weight: 400; font-size: 13px; color: var(--text-primary); word-break: break-word; }
+.tabs2 { display: flex; gap: 6px; margin: 4px 0 12px; flex-wrap: wrap; }
+.tabs2 button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.err { color: var(--bad); }
+.muted { color: var(--text-secondary); }
+.chart { position: relative; margin: 4px 0 14px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 11px; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--text-secondary); stroke-width: 1; opacity: .5; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+       box-shadow: 0 4px 14px rgba(0,0,0,.15); border-radius: 7px; padding: 6px 9px; font-size: 12px; white-space: nowrap; display: none; z-index: 5; }
+.tip b { font-variant-numeric: tabular-nums; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>NASA Log ETL</h1><span class="sub">one tool, four execution engines</span>
+      <div class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting to PostgreSQL…</span></div>
+    </div>
+    <nav id="nav">
+      <a href="#run">Run</a><a href="#runs">Runs</a><a href="#report">Report</a>
+      <a href="#rows">PostgreSQL rows</a><a href="#batchsize">Batch size</a><a href="#compare">Compare</a><a href="#tools">Tools</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- RUN -->
+  <section id="view-run">
+    <div class="card">
+      <h2>Run a pipeline</h2>
+      <p class="hint">Pick one engine, or all four. All four use the same input and batch size, run one after another, and are compared at the end.</p>
+      <div class="choices" id="engineChoices"></div>
+      <h3>Input files</h3>
+      <div class="choices" id="fileChoices"></div>
+      <div class="row">
+        <label class="field">Batch size (records)<input type="number" id="batchSize" min="1" step="1"></label>
+        <label class="field">Stop after N batches (optional)<input type="number" id="maxBatches" min="1" step="1" placeholder="all batches"></label>
+        <button class="primary" id="startBtn">Start</button>
+      </div>
+      <p class="err" id="runErr"></p>
+    </div>
+    <div class="card hidden" id="jobCard">
+      <div class="row" style="align-items:center">
+        <h2 style="margin:0" id="jobTitle">Job</h2>
+        <span class="badge" id="jobState"></span>
+        <span class="muted" id="jobElapsed"></span>
+        <button id="cancelBtn" style="margin-left:auto">Cancel</button>
+      </div>
+      <div class="progress" id="jobBarBox"><div id="jobBar" style="width:0"></div></div>
+      <div class="muted" id="jobProgress"></div>
+      <div id="jobCompare"></div>
+      <div id="jobLinks" class="row" style="margin-top:10px"></div>
+      <pre class="log" id="jobLog"></pre>
+    </div>
+  </section>
+
+  <!-- RUNS -->
+  <section id="view-runs" class="hidden">
+    <div class="card">
+      <div class="row" style="align-items:center;margin-bottom:12px">
+        <h2 style="margin:0">Runs stored in PostgreSQL</h2>
+        <span class="muted">Click a row to open its report.</span>
+        <button id="refreshRuns" style="margin-left:auto">Refresh</button>
+      </div>
+      <div id="runsTable"></div>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section id="view-report" class="hidden">
+    <div class="card">
+      <div class="row">
+        <label class="field">Run<select id="reportRun"></select></label>
+        <label class="field">Results<select id="reportScope"></select></label>
+      </div>
+    </div>
+    <div id="reportBody"></div>
+  </section>
+
+  <!-- ROWS -->
+  <section id="view-rows" class="hidden">
+    <div class="card">
+      <h2>Look at the rows in PostgreSQL</h2>
+      <p class="hint">The stored tables and the exact SQL that reads them. Paste the SQL into psql and you get the same rows.</p>
+      <div class="row">
+        <label class="field">Run<select id="rowsRun"></select></label>
+        <label class="field">Table<select id="rowsTable">
+          <option value="q1">Q1 Daily traffic (final)</option>
+          <option value="q2">Q2 Top 20 resources (final)</option>
+          <option value="q3">Q3 Hourly errors (final)</option>
+          <option value="batches">Batches</option>
+          <option value="runs">Run metadata</option>
+        </select></label>
+        <label class="field">Rows<select id="rowsLimit"><option>10</option><option selected>20</option><option>100</option><option>1000</option></select></label>
+      </div>
+    </div>
+    <div class="card" id="rowsBody"></div>
+  </section>
+
+  <!-- BATCH SIZE -->
+  <section id="view-batchsize" class="hidden">
+    <div class="card">
+      <h2>Runtime vs batch size</h2>
+      <p class="hint">End-to-end runtime of each engine (read → last PostgreSQL write, including the final step) for every batch size it was run with.
+        Only completed runs over the same input and the same number of records are comparable, so pick the dataset. Repeated runs show their median.</p>
+      <div class="row">
+        <label class="field">Dataset<select id="bsDataset" style="min-width:420px"></select></label>
+        <label class="field">Scale<select id="bsScale"><option value="linear">Linear</option><option value="log">Logarithmic</option></select></label>
+      </div>
+    </div>
+    <div class="card" id="bsBody"></div>
+  </section>
+
+  <!-- COMPARE -->
+  <section id="view-compare" class="hidden">
+    <div class="card">
+      <h2>Compare runs</h2>
+      <p class="hint">Check that engines produce identical results: run metadata, batch counts and every Q1–Q3 row. The suggestion is the newest completed run of each engine with the same settings.</p>
+      <div class="row" style="margin-bottom:10px">
+        <button id="suggestBtn">Use suggestion</button>
+        <button class="primary" id="compareBtn">Compare selected</button>
+        <span class="muted" id="compareSel"></span>
+      </div>
+      <div id="compareTable"></div>
+    </div>
+    <div class="card hidden" id="compareResult"></div>
+  </section>
+
+  <!-- TOOLS -->
+  <section id="view-tools" class="hidden">
+    <div class="card">
+      <h2>Tools</h2>
+      <p class="hint">Their output appears on the Run tab. The presentation parts P1–P4 wait for Enter at each step, so they stay in the terminal (<code>bash run.sh demo</code>).</p>
+      <div class="row">
+        <button data-tool="check">System check</button>
+        <button data-tool="tests">Run the offline tests</button>
+        <a href="/report.pdf" target="_blank"><button>Open the PDF report</button></a>
+      </div>
+      <p class="err" id="toolErr"></p>
+    </div>
+  </section>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const ENGINE_COLOR = { pig: "var(--series-1)", mapreduce: "var(--series-2)", mongo: "var(--series-3)", hive: "var(--series-4)" };
+const ENGINE_LABEL = {};
+const state = { defaults: null, runs: [], engines: new Set(), files: new Set(), selected: new Set(), polling: null };
+
+// ------------------------------------------------------------------ helpers
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(path, opt);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const DEC = { runtime_seconds: 3, final_seconds: 3, process_seconds: 3, process_s: 3, avg_batch_size: 2, error_rate: 6 };
+function fmt(v, col) {
+  if (v === null || v === undefined) return "—";
+  if (typeof v === "number") {
+    const d = DEC[col];
+    if (d !== undefined) return v.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+    return Number.isInteger(v) ? v.toLocaleString() : String(v);
+  }
+  if (Array.isArray(v)) return v.join(", ");
+  return String(v);
+}
+const isNumCol = (rows, i) => rows.length > 0 && rows.every(r => r[i] === null || typeof r[i] === "number");
+const size = b => b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : b >= 1e3 ? (b / 1e3).toFixed(1) + " kB" : b + " bytes";
+const short = p => String(p).split("/").pop();
+const secs = v => v == null ? "—" : `${fmt(v, "runtime_seconds")} s`;
+const badge = s => `<span class="badge ${esc(s)}">${esc(s)}</span>`;
+
+function renderTable(el, columns, rows, { onRow, sortable = false, cell } = {}) {
+  let sortCol = -1, asc = true;
+  const draw = () => {
+    let data = rows.slice();
+    if (sortCol >= 0) data.sort((a, b) => {
+      const x = a[sortCol], y = b[sortCol];
+      const r = x === y ? 0 : x === null ? 1 : y === null ? -1 : x < y ? -1 : 1;
+      return asc ? r : -r;
+    });
+    const nums = columns.map((_, i) => isNumCol(rows, i));
+    el.innerHTML = `<div class="tablebox"><table><thead><tr>${columns.map((c, i) =>
+      `<th class="${nums[i] ? "num" : ""} ${sortable ? "sort" : ""}" data-i="${i}">${esc(c)}${sortCol === i ? (asc ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>
+      <tbody>${data.length ? data.map((r, ri) => `<tr class="${onRow ? "click" : ""}" data-r="${rows.indexOf(r)}">${r.map((v, i) =>
+        `<td class="${nums[i] ? "num" : ""}">${cell ? cell(columns[i], v, r) ?? esc(fmt(v, columns[i])) : esc(fmt(v, columns[i]))}</td>`).join("")}</tr>`).join("")
+        : `<tr><td colspan="${columns.length}" class="muted">No rows.</td></tr>`}</tbody></table></div>`;
+    if (sortable) el.querySelectorAll("th").forEach(th => th.onclick = () => {
+      const i = +th.dataset.i; asc = sortCol === i ? !asc : true; sortCol = i; draw();
+    });
+    if (onRow) el.querySelectorAll("tbody tr[data-r]").forEach(tr => tr.onclick = () => onRow(rows[+tr.dataset.r]));
+  };
+  draw();
+}
+
+// ------------------------------------------------------------------ charts (inline SVG, hover tooltips)
+const tip = $("#tip");
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const x = Math.min(e.pageX + 14, window.scrollX + document.documentElement.clientWidth - tip.offsetWidth - 8);
+  tip.style.left = x + "px"; tip.style.top = (e.pageY + 14) + "px";
+}
+const hideTip = () => tip.style.display = "none";
+function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)); return Math.ceil(v / p * 2) / 2 * p; }
+const compact = v => Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + "M" : Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(v >= 1e4 ? 0 : 1) + "k" : +v.toFixed(3) + "";
+// Rounded data end, square at the baseline.
+function barPath(x, y, w, h, horizontal) {
+  const r = Math.min(4, horizontal ? w / 2 : h / 2, horizontal ? h / 2 : w / 2);
+  if (horizontal) return `M${x},${y}h${w - r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h-${w - r}z`;
+  return `M${x},${y + h}v-${h - r}a${r},${r} 0 0 1 ${r},-${r}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - r}z`;
+}
+function hbar(el, items, { valueFmt = compact, tipFmt, labelWidth = 220 } = {}) {
+  const W = 760, row = 26, bar = 16, H = items.length * row + 6, plotW = W - labelWidth - 70;
+  const max = niceMax(Math.max(...items.map(d => d.value), 0));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  items.forEach((d, i) => {
+    const y = i * row + 4, w = Math.max(2, d.value / max * plotW);
+    const lab = d.label.length > 34 ? "…" + d.label.slice(-33) : d.label;
+    s += `<text x="${labelWidth - 8}" y="${y + bar / 2 + 4}" text-anchor="end">${esc(lab)}</text>`;
+    s += `<path d="${barPath(labelWidth, y, w, bar, true)}" fill="${d.color || "var(--series-1)"}"/>`;
+    s += `<text x="${labelWidth + w + 6}" y="${y + bar / 2 + 4}" style="fill:var(--text-primary)">${esc(valueFmt(d.value))}</text>`;
+    s += `<rect x="0" y="${y - 4}" width="${W}" height="${row}" fill="transparent" data-i="${i}"/>`;
+  });
+  el.innerHTML = s + "</svg>";
+  el.querySelectorAll("rect[data-i]").forEach(r => {
+    const d = items[+r.dataset.i];
+    r.onmousemove = e => showTip(e, tipFmt ? tipFmt(d) : `${esc(d.label)}<br><b>${esc(fmt(d.value))}</b>`);
+    r.onmouseleave = hideTip;
+  });
+}
+function columns(el, items, { yFmt = compact, tipFmt } = {}) {
+  const W = 760, H = 220, L = 48, B = 26, T = 8, plotW = W - L - 8, plotH = H - B - T;
+  const max = niceMax(Math.max(...items.map(d => d.value), 0));
+  const band = plotW / items.length, bw = Math.min(24, band - 2);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for (let k = 0; k <= 4; k++) {
+    const y = T + plotH - k / 4 * plotH;
+    s += `<line class="gridline" x1="${L}" x2="${W - 8}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${esc(yFmt(max * k / 4))}</text>`;
+  }
+  items.forEach((d, i) => {
+    const h = Math.max(d.value > 0 ? 2 : 0, d.value / max * plotH), x = L + i * band + (band - bw) / 2;
+    if (h) s += `<path d="${barPath(x, T + plotH - h, bw, h)}" fill="${d.color || "var(--series-1)"}"/>`;
+    if (items.length <= 24 || i % Math.ceil(items.length / 24) === 0)
+      s += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${esc(d.label)}</text>`;
+    s += `<rect x="${L + i * band}" y="${T}" width="${band}" height="${plotH}" fill="transparent" data-i="${i}"/>`;
+  });
+  s += `<line class="axis" x1="${L}" x2="${W - 8}" y1="${T + plotH}" y2="${T + plotH}"/>`;
+  el.innerHTML = s + "</svg>";
+  el.querySelectorAll("rect[data-i]").forEach(r => {
+    const d = items[+r.dataset.i];
+    r.onmousemove = e => showTip(e, tipFmt ? tipFmt(d) : `${esc(d.label)}<br><b>${esc(fmt(d.value))}</b>`);
+    r.onmouseleave = hideTip;
+  });
+}
+function line(el, items, { yFmt = compact, tipFmt } = {}) {
+  const W = 760, H = 220, L = 48, B = 26, T = 8, plotW = W - L - 12, plotH = H - B - T;
+  if (!items.length) { el.innerHTML = ""; return; }
+  const max = niceMax(Math.max(...items.map(d => d.value)));
+  const X = i => L + (items.length === 1 ? plotW / 2 : i / (items.length - 1) * plotW), Y = v => T + plotH - v / max * plotH;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for (let k = 0; k <= 4; k++) {
+    const y = T + plotH - k / 4 * plotH;
+    s += `<line class="gridline" x1="${L}" x2="${W - 12}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${esc(yFmt(max * k / 4))}</text>`;
+  }
+  const step = Math.ceil(items.length / 8);
+  items.forEach((d, i) => { if (i % step === 0) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle">${esc(d.label)}</text>`; });
+  s += `<line class="axis" x1="${L}" x2="${W - 12}" y1="${T + plotH}" y2="${T + plotH}"/>`;
+  s += `<path d="${items.map((d, i) => (i ? "L" : "M") + X(i) + "," + Y(d.value)).join("")}" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (items.length === 1) s += `<circle cx="${X(0)}" cy="${Y(items[0].value)}" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/>`;
+  s += `<line id="xh" class="axis" y1="${T}" y2="${T + plotH}" style="display:none"/><circle id="xd" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2" style="display:none"/>`;
+  s += `<rect x="${L}" y="${T}" width="${plotW}" height="${plotH}" fill="transparent" id="hit"/>`;
+  el.innerHTML = s + "</svg>";
+  const svg = el.querySelector("svg"), xh = $("#xh", el), xd = $("#xd", el);
+  $("#hit", el).onmousemove = e => {
+    const box = svg.getBoundingClientRect(), px = (e.clientX - box.left) / box.width * W;
+    const i = Math.max(0, Math.min(items.length - 1, Math.round((px - L) / plotW * (items.length - 1))));
+    const d = items[i];
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.style.display = "";
+    xd.setAttribute("cx", X(i)); xd.setAttribute("cy", Y(d.value)); xd.style.display = "";
+    showTip(e, tipFmt ? tipFmt(d) : `${esc(d.label)}<br><b>${esc(fmt(d.value))}</b>`);
+  };
+  $("#hit", el).onmouseleave = () => { hideTip(); xh.style.display = "none"; xd.style.display = "none"; };
+}
+
+// ------------------------------------------------------------------ header status
+async function refreshStatus() {
+  try {
+    const s = await api("/api/status");
+    $("#dot").className = "dot " + (s.connected ? "ok" : "bad");
+    $("#statusText").textContent = !s.connected ? "PostgreSQL: not reachable (Tools → System check)"
+      : !s.runs ? "PostgreSQL connected · no runs stored yet"
+      : `PostgreSQL connected · ${s.runs} run(s) stored · newest: run ${s.newest.run_id} (${ENGINE_LABEL[s.newest.engine] || s.newest.engine}, ${s.newest.status})`;
+  } catch (e) { $("#dot").className = "dot bad"; $("#statusText").textContent = "Web server not reachable"; }
+}
+
+// ------------------------------------------------------------------ run tab
+function drawChoices() {
+  const d = state.defaults;
+  const all = d.engines.length;
+  $("#engineChoices").innerHTML = d.engines.map(e => `
+    <label class="choice ${state.engines.has(e.name) ? "on" : ""}"><input type="checkbox" data-engine="${e.name}" ${state.engines.has(e.name) ? "checked" : ""}>
+      <div><b><span class="swatch" style="background:${ENGINE_COLOR[e.name] || "var(--text-secondary)"}"></span>${esc(e.label)}</b><span>${esc(e.note)}</span></div></label>`).join("") +
+    `<label class="choice ${state.engines.size === all ? "on" : ""}"><input type="checkbox" id="allEngines" ${state.engines.size === all ? "checked" : ""}>
+      <div><b>All four + compare</b><span>same settings on every engine</span></div></label>`;
+  $("#engineChoices").querySelectorAll("[data-engine]").forEach(cb => cb.onchange = () => {
+    cb.checked ? state.engines.add(cb.dataset.engine) : state.engines.delete(cb.dataset.engine); drawChoices(); });
+  $("#allEngines").onchange = e => { state.engines = new Set(e.target.checked ? d.engines.map(x => x.name) : []); drawChoices(); };
+  $("#fileChoices").innerHTML = d.files.length ? d.files.map(f => `
+    <label class="choice ${state.files.has(f.path) ? "on" : ""}"><input type="checkbox" data-file="${esc(f.path)}" ${state.files.has(f.path) ? "checked" : ""}>
+      <div><b>${esc(f.name)}</b><span>${esc(size(f.bytes))}${f.default ? " · configured input" : " · sample"}</span></div></label>`).join("")
+    : `<p class="err">No input files found. Download the NASA logs (bash run.sh setup).</p>`;
+  $("#fileChoices").querySelectorAll("[data-file]").forEach(cb => cb.onchange = () => {
+    cb.checked ? state.files.add(cb.dataset.file) : state.files.delete(cb.dataset.file); drawChoices(); });
+}
+
+$("#startBtn").onclick = async () => {
+  $("#runErr").textContent = "";
+  const order = state.defaults.engines.map(e => e.name).filter(n => state.engines.has(n));
+  const files = state.defaults.files.map(f => f.path).filter(p => state.files.has(p));
+  if (!order.length) return $("#runErr").textContent = "Choose at least one engine.";
+  if (!files.length) return $("#runErr").textContent = "Choose at least one input file.";
+  try {
+    await api("/api/jobs", { engines: order, files, batch_size: +$("#batchSize").value, max_batches: $("#maxBatches").value ? +$("#maxBatches").value : null });
+    pollJob();
+  } catch (e) { $("#runErr").textContent = e.message; }
+};
+$("#cancelBtn").onclick = async () => { $("#cancelBtn").disabled = true; await api("/api/jobs/cancel", {}).catch(() => {}); };
+
+function drawJob(j) {
+  if (j.state === "idle") return;
+  $("#jobCard").classList.remove("hidden");
+  const running = j.state === "running";
+  $("#jobTitle").textContent = j.title;
+  $("#jobState").className = "badge " + (running ? "running" : j.state === "done" ? "completed" : "failed");
+  $("#jobState").textContent = running ? "running" : j.state;
+  $("#jobElapsed").textContent = `${Math.floor(j.elapsed / 60)}m ${Math.round(j.elapsed % 60)}s`;
+  $("#cancelBtn").classList.toggle("hidden", !running); $("#cancelBtn").disabled = !!j.cancelled;
+  $("#startBtn").disabled = running;
+  document.querySelectorAll("[data-tool]").forEach(b => b.disabled = running);
+  const box = $("#jobBarBox");
+  if (j.kind === "pipeline") {
+    const steps = j.steps.length, est = j.estimate || 1, done = Math.min(j.batches_done || 0, est);
+    const frac = running ? (j.step + done / est) / steps : 1;
+    box.classList.remove("indet"); $("#jobBar").style.width = (frac * 100).toFixed(1) + "%";
+    $("#jobProgress").textContent = running
+      ? `${steps > 1 ? `Engine ${j.step + 1}/${steps}: ${j.steps[j.step]} · ` : ""}${j.current_run ? `run ${j.current_run} · ` : "starting the engine · "}batch ${j.batches_done || 0} of ≈${est}`
+      : `Runs: ${j.run_ids.join(", ") || "none"}`;
+  } else {
+    box.classList.toggle("indet", running); $("#jobBar").style.width = running ? "30%" : "100%";
+    $("#jobProgress").textContent = running ? "Running…" : `Finished with exit code ${j.exit_code}`;
+  }
+  $("#jobCompare").innerHTML = j.compare ? verdictHtml(j.compare) : "";
+  if (j.compare && j.compare.runtimes) { const c = document.createElement("div"); $("#jobCompare").append(c); runtimeChart(c, j.compare.runtimes); }
+  $("#jobLinks").innerHTML = !running && j.run_ids.length ? j.run_ids.map(id => `<a href="#report/${id}"><button>Report of run ${id}</button></a>`).join("") : "";
+  const log = $("#jobLog"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+  log.textContent = j.log.join("\n");
+  if (atEnd) log.scrollTop = log.scrollHeight;
+}
+async function pollJob() {
+  clearTimeout(state.polling);
+  try {
+    const j = await api("/api/jobs/current");
+    drawJob(j);
+    if (j.state === "running") state.polling = setTimeout(pollJob, 1500);
+    else { refreshStatus(); state.runs = []; }
+  } catch (e) { state.polling = setTimeout(pollJob, 4000); }
+}
+
+// ------------------------------------------------------------------ runs tab
+async function loadRuns(force) {
+  if (!state.runs.length || force) state.runs = (await api("/api/runs?limit=200")).rows.map(r => r);
+  return state.runs;
+}
+const RUN_COLS = ["run_id", "engine", "status", "batch_size", "batches", "records", "malformed", "runtime_seconds", "final_seconds", "started", "input_files"];
+function runCell(col, v) {
+  if (col === "status") return badge(v);
+  if (col === "engine") return `<span class="swatch" style="background:${ENGINE_COLOR[v] || "var(--text-secondary)"}"></span>${esc(ENGINE_LABEL[v] || v)}`;
+  if (col === "input_files") return esc(String(v ?? "").split(", ").map(short).join(", "));
+  return null;
+}
+async function showRuns(force) {
+  const el = $("#runsTable");
+  try {
+    const rows = await loadRuns(force);
+    renderTable(el, RUN_COLS, rows, { sortable: true, cell: runCell, onRow: r => location.hash = "report/" + r[0] });
+  } catch (e) { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+$("#refreshRuns").onclick = () => showRuns(true);
+
+async function fillRunSelect(sel, chosen) {
+  const rows = await loadRuns();
+  sel.innerHTML = rows.map(r => `<option value="${r[0]}">Run ${r[0]} · ${esc(ENGINE_LABEL[r[1]] || r[1])} · ${esc(r[2])} · batch ${fmt(r[3])} · ${fmt(r[5])} records</option>`).join("");
+  const preferred = chosen || (rows.find(r => r[2] === "completed" && r[5] > 0) || rows[0] || [])[0];
+  if (preferred) sel.value = preferred;
+  return rows.length;
+}
+
+// ------------------------------------------------------------------ report tab
+async function showReport(runId, scope = "final") {
+  const body = $("#reportBody");
+  if (!(await fillRunSelect($("#reportRun"), runId))) { body.innerHTML = `<div class="card muted">No runs stored yet. Start one on the Run tab.</div>`; return; }
+  runId = +$("#reportRun").value;
+  body.innerHTML = `<div class="card muted">Loading run ${runId}…</div>`;
+  let d;
+  try { d = await api(`/api/runs/${runId}?scope=${scope}`); } catch (e) { body.innerHTML = `<div class="card err">${esc(e.message)}</div>`; return; }
+  const r = d.run, b = d.batches;
+  $("#reportScope").innerHTML = `<option value="final">Final (whole run, batches 1–${b.rows.length})</option>` +
+    b.rows.map(x => `<option value="${x[0]}">Batch ${x[0]} only</option>`).join("");
+  $("#reportScope").value = scope;
+  const stat = (k, v) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  body.innerHTML = `
+    <div class="card">
+      <div class="row" style="align-items:center;margin-bottom:12px"><h2 style="margin:0">Run ${r.run_id} · <span class="swatch" style="background:${ENGINE_COLOR[r.pipeline_name] || "var(--text-secondary)"}"></span>${esc(ENGINE_LABEL[r.pipeline_name] || r.pipeline_name)}</h2>${badge(r.status)}
+        <span class="muted">${esc(r.started_at)} · ${esc(String(r.input_files || "").split(", ").map(short).join(", "))}</span></div>
+      <div class="stats">
+        ${stat("Runtime", `${fmt(r.runtime_seconds, "runtime_seconds")}<small> s</small>`)}
+        ${stat("Final step", `${fmt(r.final_seconds, "final_seconds")}<small> s</small>`)}
+        ${stat("Records", fmt(r.total_processed_records))}
+        ${stat("Malformed", fmt(r.malformed_count))}
+        ${stat("Batches", fmt(r.non_empty_batches))}
+        ${stat("Batch size (config)", fmt(r.batch_size_config))}
+        ${stat("Avg batch size", fmt(r.avg_batch_size, "avg_batch_size"))}
+      </div>
+    </div>
+    <div class="card">
+      <h2>Batches</h2><p class="hint">Seconds per batch (read, process, write to PostgreSQL). The run's runtime also includes the final step.</p>
+      <div class="chart" id="batchChart"></div><div id="batchTable"></div>
+    </div>
+    <div class="card">
+      <div class="tabs2" id="qTabs"><button data-q="q1" class="on">Q1 Daily traffic</button><button data-q="q2">Q2 Top 20 resources</button><button data-q="q3">Q3 Hourly errors</button></div>
+      <p class="hint">${scope === "final" ? "Final results: the whole run, computed by the engine over every record." : `Results of batch ${scope} alone.`}</p>
+      <div id="qBody"></div>
+    </div>`;
+  columns($("#batchChart"), b.rows.map(x => ({ label: String(x[0]), value: x[3] || 0, row: x })), {
+    yFmt: v => (v === 0 ? "0" : v < 1 ? v.toFixed(2) : v < 10 ? v.toFixed(1) : v.toFixed(0)) + "s",
+    tipFmt: d => `Batch ${d.label}<br><b>${fmt(d.value, "process_seconds")} s</b> · ${fmt(d.row[1])} records · ${fmt(d.row[2])} malformed` });
+  renderTable($("#batchTable"), b.columns, b.rows);
+  const drawQ = q => {
+    $("#qTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.q === q));
+    const t = d[q], el = $("#qBody");
+    el.innerHTML = `<h3>${esc(t.title)}</h3><div class="chart" id="qChart"></div><div id="qTable"></div>`;
+    const ci = n => t.columns.indexOf(n);
+    if (q === "q1") {
+      const byDay = new Map();
+      t.rows.forEach(x => byDay.set(x[ci("log_date")], (byDay.get(x[ci("log_date")]) || 0) + x[ci("request_count")]));
+      const days = [...byDay].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, v]) => ({ label: k.slice(5), full: k, value: v }));
+      $("#qChart").insertAdjacentHTML("beforebegin", `<p class="hint">Requests per day (all status codes).</p>`);
+      line($("#qChart"), days, { tipFmt: x => `${esc(x.full)}<br><b>${fmt(x.value)}</b> requests` });
+    } else if (q === "q2") {
+      hbar($("#qChart"), t.rows.map(x => ({ label: x[ci("resource_path")], value: x[ci("request_count")], row: x })), {
+        labelWidth: 260, tipFmt: x => `${esc(x.label)}<br><b>${fmt(x.value)}</b> requests · ${fmt(x.row[ci("distinct_host_count")])} hosts · ${compact(x.row[ci("total_bytes")])}B` });
+    } else {
+      const hrs = Array.from({ length: 24 }, (_, h) => ({ label: String(h).padStart(2, "0"), err: 0, tot: 0 }));
+      t.rows.forEach(x => { const h = hrs[x[ci("log_hour")]]; h.err += x[ci("error_request_count")]; h.tot += x[ci("total_request_count")]; });
+      hrs.forEach(h => h.value = h.tot ? h.err / h.tot * 100 : 0);
+      $("#qChart").insertAdjacentHTML("beforebegin", `<p class="hint">Error rate (status 400–599) by hour of day, over all days.</p>`);
+      columns($("#qChart"), hrs, { yFmt: v => v.toFixed(1) + "%", tipFmt: h => `${h.label}:00<br><b>${h.value.toFixed(2)}%</b> · ${fmt(h.err)} errors of ${fmt(h.tot)}` });
+    }
+    renderTable($("#qTable"), t.columns, t.rows, { sortable: true });
+  };
+  $("#qTabs").querySelectorAll("button").forEach(x => x.onclick = () => drawQ(x.dataset.q));
+  drawQ("q1");
+}
+$("#reportRun").onchange = () => location.hash = "report/" + $("#reportRun").value;
+$("#reportScope").onchange = () => showReport(+$("#reportRun").value, $("#reportScope").value);
+
+// ------------------------------------------------------------------ rows tab
+async function showRows() {
+  const el = $("#rowsBody");
+  if (!$("#rowsRun").options.length && !(await fillRunSelect($("#rowsRun")))) { el.innerHTML = `<p class="muted">No runs stored yet.</p>`; return; }
+  try {
+    const d = await api(`/api/runs/${$("#rowsRun").value}/table/${$("#rowsTable").value}?limit=${$("#rowsLimit").value}`);
+    el.innerHTML = `<h3 style="margin-top:0">SQL</h3><code class="sql">${esc(d.sql)}</code>
+      <p class="hint">Rows stored for this run: ${Object.entries(d.counts).map(([k, v]) => `${esc(k)} <b>${fmt(v)}</b>`).join(" · ")}</p><div id="rowsTbl"></div>`;
+    renderTable($("#rowsTbl"), d.columns, d.rows);
+  } catch (e) { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+["#rowsRun", "#rowsTable", "#rowsLimit"].forEach(s => $(s).onchange = showRows);
+
+// ------------------------------------------------------------------ compare tab
+function verdictHtml(c) {
+  return c.ok ? `<div class="verdict pass">✓ PASS<span class="detail">All runs produced identical results.<br>${c.lines.map(esc).join("<br>")}</span></div>`
+              : `<div class="verdict fail">✕ FAIL<span class="detail">${esc(c.error)}</span></div>`;
+}
+function runtimeChart(el, rt) {
+  const ci = n => rt.columns.indexOf(n);
+  el.innerHTML = `<h3>Runtime (fastest first)</h3><div class="chart"></div>`;
+  hbar($(".chart", el), rt.rows.map(x => ({ label: `Run ${x[ci("run_id")]} · ${ENGINE_LABEL[x[ci("engine")]] || x[ci("engine")]}`, value: x[ci("runtime_seconds")] || 0,
+    color: ENGINE_COLOR[x[ci("engine")]], row: x })), { labelWidth: 200, valueFmt: v => fmt(v, "runtime_seconds") + " s",
+    tipFmt: d => `${esc(d.label)}<br><b>${fmt(d.value, "runtime_seconds")} s</b> total · final step ${fmt(d.row[ci("final_seconds")], "final_seconds")} s` });
+}
+function drawCompareTable() {
+  $("#compareSel").textContent = state.selected.size ? `Selected: ${[...state.selected].sort((a, b) => a - b).join(", ")}` : "Select two or more runs below.";
+  const rows = state.runs.filter(r => r[2] === "completed").map(r => [state.selected.has(r[0]) ? "☑" : "☐", ...r]);
+  renderTable($("#compareTable"), ["", ...RUN_COLS], rows, { cell: (c, v) => c === "" ? `<span style="font-size:16px">${v}</span>` : runCell(c, v),
+    onRow: r => { state.selected.has(r[1]) ? state.selected.delete(r[1]) : state.selected.add(r[1]); drawCompareTable(); } });
+}
+async function showCompare() { await loadRuns(); drawCompareTable(); }
+$("#suggestBtn").onclick = async () => {
+  const s = await api("/api/compare/suggest");
+  state.selected = new Set(s.run_ids); drawCompareTable();
+  if (s.run_ids.length < 2) $("#compareSel").textContent = "No suggestion: fewer than two engines ran with the newest run's settings.";
+};
+$("#compareBtn").onclick = async () => {
+  const ids = [...state.selected].sort((a, b) => a - b), el = $("#compareResult");
+  el.classList.remove("hidden");
+  if (ids.length < 2) { el.innerHTML = `<p class="err">Select at least two runs.</p>`; return; }
+  el.innerHTML = `<p class="muted">Comparing runs ${ids.join(", ")}: metadata, batch counts and every Q1–Q3 row…</p>`;
+  try {
+    const c = await api("/api/compare", { run_ids: ids });
+    el.innerHTML = `<h2>Runs ${ids.join(", ")}</h2>` + verdictHtml(c) + `<div id="rtChart"></div>`;
+    runtimeChart($("#rtChart"), c.runtimes);
+  } catch (e) { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+};
+
+// ------------------------------------------------------------------ batch size tab
+// Several series on one axis: legend, label at each line end, crosshair tooltip listing every engine.
+function multiLine(el, xs, series, { xFmt = String, yFmt = compact, log = false, tipFmt } = {}) {
+  const W = 760, H = 300, L = 54, R = 116, B = 30, T = 10, plotW = W - L - R, plotH = H - B - T;
+  const vals = series.flatMap(s => s.values.filter(v => v != null));
+  if (!vals.length) { el.innerHTML = ""; return; }
+  let lo = 0, hi = niceMax(Math.max(...vals)), Y, ticks;
+  if (log) {
+    lo = 10 ** Math.floor(Math.log10(Math.min(...vals))); hi = 10 ** Math.ceil(Math.log10(Math.max(...vals)));
+    if (hi === lo) hi = lo * 10;
+    Y = v => T + plotH - (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * plotH;
+    ticks = []; for (let t = lo; t <= hi * 1.0001; t *= 10) ticks.push(t);
+  } else {
+    // Round tick steps (1, 2, 2.5 or 5 × 10^k), about four of them.
+    const raw = Math.max(...vals) / 4, p = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw);
+    hi = Math.ceil(Math.max(...vals) / step) * step;
+    Y = v => T + plotH - v / hi * plotH;
+    ticks = []; for (let t = 0; t <= hi + step / 2; t += step) ticks.push(t);
+  }
+  const X = i => L + (xs.length === 1 ? plotW / 2 : i / (xs.length - 1) * plotW);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  ticks.forEach(t => s += `<line class="gridline" x1="${L}" x2="${L + plotW}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${esc(yFmt(t))}</text>`);
+  xs.forEach((x, i) => s += `<text x="${X(i)}" y="${H - 10}" text-anchor="middle">${esc(xFmt(x))}</text>`);
+  s += `<line class="axis" x1="${L}" x2="${L + plotW}" y1="${T + plotH}" y2="${T + plotH}"/>`;
+  const ends = [];
+  series.forEach(se => {
+    let d = "", prev = false;
+    se.values.forEach((v, i) => { if (v == null) { prev = false; return; } d += (prev ? "L" : "M") + X(i) + "," + Y(v); prev = true; });
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    se.values.forEach((v, i) => { if (v != null) s += `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${se.color}" stroke="var(--surface-1)" stroke-width="2"/>`; });
+    const last = se.values.reduce((a, v, i) => v != null ? i : a, -1);
+    if (last >= 0) ends.push({ y: Y(se.values[last]), label: se.label });
+  });
+  // Direct labels at the line ends, nudged apart so they never overlap.
+  ends.sort((a, b) => a.y - b.y);
+  ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < 14) e.y = ends[i - 1].y + 14; });
+  ends.forEach(e => s += `<text x="${L + plotW + 10}" y="${e.y + 4}" style="fill:var(--text-primary)">${esc(e.label)}</text>`);
+  s += `<line id="mxh" class="axis" y1="${T}" y2="${T + plotH}" style="display:none"/>`;
+  s += `<rect x="${L - 20}" y="${T}" width="${plotW + 40}" height="${plotH}" fill="transparent" id="mhit"/>`;
+  el.innerHTML = `<div class="legend">${series.map(se => `<span><span class="swatch" style="background:${se.color}"></span>${esc(se.label)}</span>`).join("")}</div>` + s + "</svg>";
+  const svg = el.querySelector("svg"), xh = $("#mxh", el);
+  $("#mhit", el).onmousemove = e => {
+    const box = svg.getBoundingClientRect(), px = (e.clientX - box.left) / box.width * W;
+    const i = xs.length === 1 ? 0 : Math.max(0, Math.min(xs.length - 1, Math.round((px - L) / plotW * (xs.length - 1))));
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.style.display = "";
+    showTip(e, tipFmt(i));
+  };
+  $("#mhit", el).onmouseleave = () => { hideTip(); xh.style.display = "none"; };
+}
+
+state.bs = null;
+async function showBatchSizes() {
+  const body = $("#bsBody");
+  try { state.bs = await api("/api/batch-sizes"); } catch (e) { body.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const ds = state.bs.datasets;
+  if (!ds.length) {
+    $("#bsDataset").innerHTML = "";
+    body.innerHTML = `<p class="muted">No completed runs yet. Run an engine with two or more batch sizes on the same input.</p>`;
+    return;
+  }
+  const prev = $("#bsDataset").value;
+  $("#bsDataset").innerHTML = ds.map((d, i) => `<option value="${i}">${esc(String(d.inputs).split(", ").map(short).join(" + ") || "unknown input")} · ${fmt(d.records)} records · ${d.engines} engine(s) × ${d.sizes} batch size(s) · ${d.runs} run(s)</option>`).join("");
+  if (prev && +prev < ds.length) $("#bsDataset").value = prev;
+  drawBatchSizes();
+}
+function drawBatchSizes() {
+  const d = state.bs.datasets[+$("#bsDataset").value || 0], body = $("#bsBody");
+  const xs = [...new Set(d.points.map(p => p.batch_size))].sort((a, b) => a - b);
+  const order = state.defaults ? state.defaults.engines.map(e => e.name) : [];
+  const rank = e => order.includes(e) ? order.indexOf(e) : 99;
+  const names = [...new Set(d.points.map(p => p.engine))].sort((a, b) => rank(a) - rank(b));
+  const at = (e, x) => d.points.find(p => p.engine === e && p.batch_size === x);
+  const series = names.map(e => ({ name: e, label: ENGINE_LABEL[e] || e, color: ENGINE_COLOR[e] || "var(--text-secondary)",
+                                   values: xs.map(x => at(e, x)?.median_s ?? null) }));
+  const xFmt = v => v >= 1e6 ? +(v / 1e6).toPrecision(3) + "M" : v >= 1e3 ? +(v / 1e3).toPrecision(3) + "k" : String(v);
+  const fastest = xs.map(x => d.points.filter(p => p.batch_size === x).reduce((a, p) => !a || p.median_s < a.median_s ? p : a, null));
+  body.innerHTML = `<h3 style="margin-top:0">Runtime in seconds (lower is faster)</h3>
+    ${xs.length < 2 ? `<p class="hint">Only one batch size in this dataset so far. Run the same input with other batch sizes to see the trend.</p>` : ""}
+    <div class="chart" id="bsChart"></div>
+    <h3>Table</h3><p class="hint">Median runtime in seconds; the fastest engine at each batch size is in bold. Hover the chart for min/max and run IDs.</p>
+    <div id="bsTable"></div>`;
+  multiLine($("#bsChart"), xs, series, { xFmt, log: $("#bsScale").value === "log",
+    yFmt: v => v >= 100 ? compact(v) + "s" : (+v.toPrecision(3)) + "s",
+    tipFmt: i => `<b>Batch size ${fmt(xs[i])}</b><br>` + series.map(se => ({ se, p: at(se.name, xs[i]) })).filter(o => o.p)
+      .sort((a, b) => a.p.median_s - b.p.median_s)
+      .map(({ se, p }) => `<span class="swatch" style="background:${se.color}"></span>${esc(se.label)}: <b>${fmt(p.median_s, "runtime_seconds")} s</b>` +
+        (p.runs > 1 ? ` <span class="muted">(median of ${p.runs}, ${fmt(p.min_s, "runtime_seconds")}–${fmt(p.max_s, "runtime_seconds")})</span>` : "") +
+        ` <span class="muted">run ${p.run_ids.join(", ")}</span>`).join("<br>") });
+  const cols = ["batch_size", ...series.map(se => se.label)];
+  renderTable($("#bsTable"), cols, xs.map((x, i) => [x, ...series.map(se => se.values[i])]), {
+    cell: (c, v, r) => {
+      if (c === "batch_size" || v == null) return null;
+      const f = fastest[xs.indexOf(r[0])];
+      return f && (ENGINE_LABEL[f.engine] || f.engine) === c ? `<b>${fmt(v, "runtime_seconds")}</b>` : esc(fmt(v, "runtime_seconds"));
+    } });
+}
+$("#bsDataset").onchange = drawBatchSizes;
+$("#bsScale").onchange = drawBatchSizes;
+
+// ------------------------------------------------------------------ tools
+document.querySelectorAll("[data-tool]").forEach(b => b.onclick = async () => {
+  $("#toolErr").textContent = "";
+  try { await api("/api/tools/" + b.dataset.tool, {}); location.hash = "run"; pollJob(); }
+  catch (e) { $("#toolErr").textContent = e.message; }
+});
+
+// ------------------------------------------------------------------ routing
+async function route() {
+  const [view, arg] = (location.hash.slice(1) || "run").split("/");
+  const name = ["run", "runs", "report", "rows", "batchsize", "compare", "tools"].includes(view) ? view : "run";
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "view-" + name));
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
+  hideTip();
+  try {
+    if (name === "runs") await showRuns(true);
+    if (name === "report") await showReport(arg ? +arg : null);
+    if (name === "rows") { await loadRuns(true); $("#rowsRun").innerHTML = ""; await showRows(); }
+    if (name === "batchsize") await showBatchSizes();
+    if (name === "compare") { await loadRuns(true); drawCompareTable(); }
+  } catch (e) { console.error(e); }
+}
+window.onhashchange = route;
+
+(async function init() {
+  try {
+    const d = await api("/api/defaults");
+    state.defaults = d;
+    d.engines.forEach(e => ENGINE_LABEL[e.name] = e.label);
+    state.engines = new Set([d.engines[0].name]);
+    state.files = new Set(d.files.filter(f => f.default).map(f => f.path));
+    if (!state.files.size && d.files.length) state.files.add(d.files[0].path);
+    $("#batchSize").value = d.batch_size;
+    drawChoices();
+  } catch (e) { $("#runErr").textContent = "Could not load settings: " + e.message; }
+  refreshStatus(); setInterval(refreshStatus, 15000);
+  pollJob();
+  route();
+})();
+</script>
+</body>
+</html>
