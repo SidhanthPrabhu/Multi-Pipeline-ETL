@@ -1,7 +1,5 @@
 # NASA Log ETL
 
-Repository: https://github.com/SidhanthPrabhu/Multi-Pipeline-ETL-and-Reporting-Framework-for-Web-Server-Log-Analytics
-
 One tool that runs the same ETL and the same three queries on the July and August 1995 NASA HTTP access logs with **four interchangeable pipelines: Apache Pig, Hadoop MapReduce, MongoDB and Apache Hive**. The user selects exactly one pipeline per run. Python only reads the raw logs in batches, hands the raw lines to the chosen engine, and writes the engine's results and run statistics to PostgreSQL. Each engine does all parsing, validation, counting and aggregation itself. A separate reporter shows the results and run metadata.
 
 - **Q1 — Daily traffic** by date and HTTP status code
