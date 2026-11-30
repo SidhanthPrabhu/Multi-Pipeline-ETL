@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.awk text eol=lf
+*.hql text eol=lf
+*.pig text eol=lf
+*.java text eol=lf
+# Phase 1 exports were written by csv.writer (CRLF). Keep them byte-for-byte.
+*.csv -text
+*.pdf binary
+*.png binary
+*.jar binary
+*.cmd text eol=crlf
